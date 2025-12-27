@@ -6,7 +6,7 @@ The code currently availabel provides a **two-stage pipeline** for generating re
 ---
 
 ## Overview
-
+#### Note: Please make sure to fill the corresponding fields in the bash files
 ### Stage 1 — Instruction Generation (GPT)
 - Generates **pathologist-style segmentation instructions**
 - Uses **pre-computed spatial metadata** (bbox, centroid, quadrant, edge contact) available for the colon dataset GlaS at API_calls/json_files/masks_metadata.json
@@ -24,6 +24,23 @@ $ bash scripts/create_glas_instruction.sh
 - Produces **binary (black/white) segmentation masks**
 - Saves masks using **region IDs as filenames** (evaluation-friendly)
 
+To run this code run the following command:
+
+```bash
+$ bash scripts/Gemini_segmentation.sh
+```
+
+
+### Stage 3 — Evaluate Generated Masks
+- Loades the Gemini-generated masks
+- Compares them to the groundtruth masks
+- Creates a csv file for output
+
+To run this code run the following command:
+
+```bash
+$ bash scripts/evaluator.sh
+```
 ---
 
 ## Repository Structure (key files)
