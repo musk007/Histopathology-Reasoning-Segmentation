@@ -1,0 +1,17 @@
+name: histopathology-seg
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.11.8
+  - numpy
+  - pandas
+  - scipy
+  - scikit-image
+  - pillow
+  - tqdm
+  - pip
+  - pip:
+      - openai
+      - google-genai
+      - surface-distance
