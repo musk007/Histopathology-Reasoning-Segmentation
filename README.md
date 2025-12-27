@@ -6,6 +6,15 @@ The code currently availabel provides a **two-stage pipeline** for generating re
 ---
 
 ## Overview
+
+### Envirnoment creation
+Please create an environment using the provided requirements.yaml file
+
+```bash
+conda env create -f environment.yaml
+conda activate histopathology-seg
+```
+
 #### Note: Please make sure to fill the corresponding fields in the bash files
 ### Stage 1 — Instruction Generation (GPT)
 - Generates **pathologist-style segmentation instructions**
