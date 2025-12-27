@@ -1,0 +1,54 @@
+# Histopathology Reasoning-Based Segmentation
+
+The code currently availabel provides a **two-stage pipeline** for generating reasoning-grounded segmentation instructions using GPT with an optional Gemini text check, then generating the corresponding **binary segmentation masks** for histopathology images using Gemini.
+
+
+---
+
+## Overview
+
+### Stage 1 — Instruction Generation (GPT)
+- Generates **pathologist-style segmentation instructions**
+- Uses **pre-computed spatial metadata** (bbox, centroid, quadrant, edge contact) available for the colon dataset GlaS at API_calls/json_files/masks_metadata.json
+- Outputs structured JSON per image and per region
+- Optionally verifies instructions using **Gemini**
+
+To run this code run the following command:
+
+```bash
+$ bash scripts/create_glas_instruction.sh
+```
+
+### Stage 2 — Mask Generation (Gemini)
+- Consumes GPT-generated instructions
+- Produces **binary (black/white) segmentation masks**
+- Saves masks using **region IDs as filenames** (evaluation-friendly)
+
+---
+
+## Repository Structure (key files)
+
+├── API_usage_glas_multiple.py # GPT-based instruction generation
+├── run_glas.sh # Bash runner for Stage 1
+├── run_gemini_seg.py # Gemini-based mask generation
+├── run_gemini_seg.sh # Bash runner for Stage 2
+├── prompts/
+│ ├── system_msg.txt
+│ └── user_instructions.txt
+├── dataset_demo/
+│ └── GlaS/
+│ └── masks_metadata.json # Spatial metadata per mask
+└── README.md
+
+
+
+
+
+
+
+Dataset | Description | Download | Paper 
+--------|-------------|----------|--------
+| GlaS | Colorectal gland segmentation | [download]https://www.kaggle.com/datasets/sani84/glasmiccai2015-gland-segmentation |[paper](https://arxiv.org/pdf/1603.00275v2)
+| Prostate grading | Gleason grading for prostate tissue microarrays | [download]https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/OCYCMP | [paper](https://www.nature.com/articles/s41598-018-30535-1)
+| TIGER | Breast cancer tissue infiltration lymphocyte segmentation | [download](https://tiger.grand-challenge.org/Data/) |
+| WSSS4LUAD | Lung tissue semantic segmentation | [download](https://wsss4luad.grand-challenge.org/) | [paper](https://arxiv.org/abs/2204.06455)
