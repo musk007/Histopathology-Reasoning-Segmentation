@@ -74,7 +74,7 @@ $ bash scripts/evaluator.sh
 
 Dataset | Description | Download | Paper 
 --------|-------------|----------|--------
-| GlaS | Colorectal gland segmentation | [download]https://www.kaggle.com/datasets/sani84/glasmiccai2015-gland-segmentation |[paper](https://arxiv.org/pdf/1603.00275v2)
-| Prostate grading | Gleason grading for prostate tissue microarrays | [download]https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/OCYCMP | [paper](https://www.nature.com/articles/s41598-018-30535-1)
+| GlaS | Colorectal gland segmentation | [download](https://www.kaggle.com/datasets/sani84/glasmiccai2015-gland-segmentation) |[paper](https://arxiv.org/pdf/1603.00275v2)
+| Prostate grading | Gleason grading for prostate tissue microarrays | [download](https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/OCYCMP) | [paper](https://www.nature.com/articles/s41598-018-30535-1)
 | TIGER | Breast cancer tissue infiltration lymphocyte segmentation | [download](https://tiger.grand-challenge.org/Data/) |
 | WSSS4LUAD | Lung tissue semantic segmentation | [download](https://wsss4luad.grand-challenge.org/) | [paper](https://arxiv.org/abs/2204.06455)
