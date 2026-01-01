@@ -2,9 +2,6 @@
 Segmentation Evaluation Tool - Simplified Version
 ==================================================
 
-This script uses built-in functions from popular libraries to evaluate 
-segmentation models. Much simpler and more efficient than custom implementations.
-
 Author: Segmentation Evaluator
 Date: 2025
 """
@@ -22,6 +19,71 @@ from skimage.transform import resize
 from scipy.spatial.distance import directed_hausdorff
 from skimage.metrics import hausdorff_distance
 import surface_distance
+import os, re, json
+import shutil
+
+REGION_RE = re.compile(r"_region[_-](\d+)\.png$", re.IGNORECASE)
+
+def pred_to_gt_name(pred_name: str, mapper_json_path: str) -> str:
+    """
+    Map predicted mask name (…_region_#.png) -> GT mask name
+    (…_(y1, x1, y2, x2)_region#.png) using the num_to_bbox json.
+
+    Returns: gt_filename (basename only)
+    """
+    pred_name = os.path.basename(pred_name)
+    m = REGION_RE.search(pred_name)
+    if not m:
+        raise ValueError(f"Could not parse region id from: {pred_name}")
+
+    region_id = m.group(1)  # "1", "2", ...
+
+    with open(mapper_json_path, "r") as f:
+        js = json.load(f)
+
+    comp = js["components"].get(str(region_id))
+    if comp is None:
+        raise KeyError(f"Region {region_id} not found in {mapper_json_path}")
+
+    bb = comp["bbox_xyxy"]
+    x1, y1, x2, y2 = bb["x1"], bb["y1"], bb["x2"], bb["y2"]
+
+    # base case id = everything before "_region_#"
+    base = REGION_RE.sub("", pred_name)  # removes suffix "_region_#.png"
+    # build GT name exactly like your example: (y1, x1, y2, x2)_region#
+    gt_name = f"{base}_({y1}, {x1}, {y2}, {x2})_region{region_id}.png"
+    return gt_name
+
+
+
+
+def build_gt_symlinks_like_pred(pred_dir, gt_dir, json_dir, out_gt_like_pred):
+    pred_dir = Path(pred_dir)
+    gt_dir = Path(gt_dir)
+    json_dir = Path(json_dir)
+    out_gt_like_pred = Path(out_gt_like_pred)
+    out_gt_like_pred.mkdir(parents=True, exist_ok=True)
+
+    for pred_path in pred_dir.glob("*.png"):
+        case_id = pred_path.stem.split("_region_")[0]  # e.g. ZT111_4_A_4_5
+        mapper = json_dir / f"{case_id}_num_to_bbox.json"
+
+        gt_name = pred_to_gt_name(pred_path.name, str(mapper))
+        gt_path = gt_dir / gt_name
+        if not gt_path.exists():
+            print(f"[WARN] Missing GT: {gt_path}")
+            continue
+
+        # Make GT appear with same filename as pred
+        target = out_gt_like_pred / pred_path.name
+        if target.exists():
+            continue
+
+        # symlink if possible, else copy
+        try:
+            os.symlink(gt_path, target)
+        except OSError:
+            shutil.copy2(gt_path, target)
 
 
 class SimpleSegmentationEvaluator:
@@ -31,7 +93,7 @@ class SimpleSegmentationEvaluator:
     This version is cleaner and relies on established libraries for all metrics.
     """
     
-    def __init__(self, pred_dir: str, gt_dir: str, instance_segmentation: bool = False):
+    def __init__(self, pred_dir: str, gt_dir: str, instance_segmentation: bool = False, dataset: str = "colon", json_dir: str = None, out_gt_like_pred: str = None):
         """
         Initialize the evaluator.
         
@@ -48,7 +110,12 @@ class SimpleSegmentationEvaluator:
         self.pred_dir = Path(pred_dir)
         self.gt_dir = Path(gt_dir)
         self.instance_segmentation = instance_segmentation
+        self.json_dir = json_dir
+        self.out_gt_like_pred = out_gt_like_pred
         self.results = []
+        if dataset == "prostate":
+            build_gt_symlinks_like_pred(self.pred_dir, self.gt_dir, self.json_dir, self.out_gt_like_pred)
+            self.gt_dir = Path(out_gt_like_pred)  # IMPORTANT: evaluate against symlink folder
         
         # Try to import panopticapi for instance segmentation
         if instance_segmentation:
@@ -427,15 +494,21 @@ Examples:
     parser.add_argument('--output', default='evaluation_results.csv', help='Output CSV file')
     parser.add_argument('--pattern', default='*.png', help='File pattern (default: *.png)')
     parser.add_argument('--instance', action='store_true', help='Enable instance metrics')
-    
+    parser.add_argument('--dataset', default='colon', help='Dataset name')
+    parser.add_argument('--json_dir', default=None, help='Directory with json files')
+    parser.add_argument('--out_gt_like_pred', default=None, help='Directory to save gt like pred')
     args = parser.parse_args()
     
     # Create evaluator
     evaluator = SimpleSegmentationEvaluator(
-        pred_dir=args.pred,
-        gt_dir=args.gt,
-        instance_segmentation=args.instance
-    )
+            pred_dir=args.pred,
+            gt_dir=args.gt,
+            instance_segmentation=args.instance,
+            dataset=args.dataset,
+            json_dir=args.json_dir,
+            out_gt_like_pred=args.out_gt_like_pred
+        )
+
     
     # Run evaluation
     print(f"\n{'='*60}")
