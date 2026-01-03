@@ -19,69 +19,6 @@ def to_b64_png(img: Image.Image) -> str:
     return base64.b64encode(buf.getvalue()).decode("utf-8")
 # Example input describing one image and region labels you already have ---
 
-EXAMPLE_JSON = {
-    "ZT_4_A_4_13.png":{
-        "1":{
-            "Histological Reasoning": [
-                "Identify the lowest discrete well-formed microacinar gland with round open lumen and stromal cuff, lacking fusion or cribriform architecture."
-            ],
-            "Spatial Reasoning": [
-                "Inferior-right along the fibromuscular band adjacent to the large internal cavity."
-            ],
-            "Ambiguity Reasoning": [
-                "The sole isolated round microgland on the lower band directly against the cavity."
-            ]
-        },
-        "2":{
-            "Histological Reasoning": [
-                "The lower isolated well-formed microgland to the right of the fibromuscular band adjacent to the cavity."
-            ],
-            "Spatial Reasoning": [
-                "Lower central fibromuscular stroma just left of the large cavity."
-            ],
-            "Ambiguity Reasoning": [
-                "Intermediate isolated microgland between the medial and lateral counterparts along this band."
-            ]
-        },
-        "3": {
-            "Histological Reasoning": [
-                "Select the leftmostdiscrete well-formed microacinar gland with round lumen and intact stromal separation, lacking fusion."
-            ],
-            "Spatial Reasoning": [
-                "Inferior-left pocket near the peripheral edge within fibromuscular stroma."
-            ],
-            "Ambiguity Reasoning": [
-                "Lateralmost isolated microgland among the small acini at the base."
-            ]
-        },
-        "4": {
-            "Histological Reasoning": [
-                "Segment the central dilated round gland with smooth outline and intraluminal secretions, preserved stromal separation, lacking cribriform fusion."
-            ],
-            "Spatial Reasoning": [
-                "Left-central stroma recessed within fibromuscular bundles."
-            ],
-            "Ambiguity Reasoning": [
-                "More dilated with secretions compared with adjacent small microacini."
-            ]
-        },
-        "5": {
-            "Histological Reasoning": [
-                "Select crowded but discrete well-formed glands with open lumina and intervening stroma, lacking cribriform or solid growth."
-            ],
-            "Spatial Reasoning": [
-                "Right-central expansive epithelial rim bordering the large internal space."
-            ],
-            "Hierarchical Reasoning": [
-                "Dominant gland-forming component occupying the right hemicore."
-            ],
-            "Ambiguity Reasoning": [
-                "More differentiated and discrete than the fused fields on the left."
-            ]
-        }
-    }
-}
-# ambiguities:
 
 # --- Prompt (model reads numbers from mask; infers labels by color) ---
 SYSTEM_MSG = (
@@ -95,7 +32,7 @@ You are a senior GU pathologist advising computer scientists who are building a 
 Objective
 - We are building a triplet dataset of (image, instruction, binary mask).
 - The deployed VLM will receive ONLY: (1) an H&E image and (2) ONE instruction, and must output a BINARY MASK for the targeted region(s).
-- During dataset creation, you will see the H&E image alongside a matching mask in which each tissue region of interest is color-labeled and marked with an overlaid number for supervision.
+- During dataset creation, you will see the H&E image, a corresponding matching mask in which each tissue region of interest is color-labeled and marked with an overlaid number, the bounding box coordinates, the area and the label for each region, and the overall grade of the image.
 
 Task: 
 For each numbered region in the mask, write concise, region-specific instructions that allow that tissue region to be uniquely identified and segmented using only the H&E image.
@@ -123,20 +60,21 @@ What to produce per mask
 - Prioritize brevity and information density—remove redundancy while preserving diagnostic clarity.
 - Optional: include "Spatial Reasoning", "Hierarchical Reasoning", and/or "Ambiguity Reasoning" for EACH region ONLY if they add distinct disambiguation value. If included, each must contain exactly one string inside the list.
 - Keep all text clinically interpretable and consistent with the region-level diagnosis.
+- Hierarchical information when included should relate the region of interest to the overall garde of the image.
 
 
 Style requirements for the instruction text
 - Use an action verb: Segment, Isolate, Identify, Select
 - Use standardized pathology terminology (architecture, gland pattern, stromal context, growth pattern).
 - Include implicit disambiguators so the target is distinguished from other regions.
-- Be concise and information-dense. Target ~12–25 words for the Histological instruction when possible.
+- Be concise and information-dense. Target at most 15 words for the Histological instruction when possible.
 - Use implicit disambiguators so the target is distinguished from other regions.
 - You may use negative features only when needed to separate similar grade regions; integrate naturally (e.g., “lacking/without/absent …”).
 
 Reasoning dimensions (how to decide what to write):
 - Histological Reasoning (REQUIRED) — Architecture, gland formation, luminal characteristics, stromal relationship, growth pattern. Focus on distinguishing features for the diagnosis.
 - Spatial Reasoning (optional) — Qualitative position relative to anatomic landmarks: tissue edges, fibromuscular bands, stromal bundles, large cavities. Use: superior/inferior, medial/lateral, central/peripheral, abutting/adjacent, toward/along.
-- Hierarchical Reasoning (optional) — Relation of region to overall tissues or dominance: largest/smallest, dominant/satellite, bulk of tumor, peripheral focus.
+- Hierarchical Reasoning (optional) — Relation of region to overall tissues or dominance. Include for grades 4 and 5 and large grade 3 regions: largest/smallest, dominant/satellite, bulk of tumor, peripheral focus.
 - Ambiguity Reasoning (optional) — How this focus contrasts with nearby look-alikes: more/less differentiated, more/less complex architecture, discrete vs confluent, glandular vs cord-like.
 
 Disambiguators to be used when needed (integrate naturally; use more than one when needed):
@@ -223,7 +161,12 @@ Few-shot example (style + schema reference only; do not include the <FEW_SHOT_JS
 
 Reminder: training-time supervision uses the provided mask, but instruction text must be usable at test time from H&E image alone.
 """
-
+LABEL_ID_TO_NAME = {
+    0: "Benign tissue",
+    1: "Grade 3 tumor tissue",
+    2: "Grade 4 tumor tissue",
+    3: "Grade 5 tumor tissue",
+}
 
 # --- CONFIG ---
 
@@ -264,11 +207,6 @@ def main():
         mask_pattern = os.path.join(MASKS_DIR, f"mask_{stem}.png")
         mask_candidates = sorted(glob.glob(mask_pattern))
 
-        # print(fl)
-        # print(stem)
-        # print(mask_pattern)
-        # print(mask_candidates)
-        # break
 
         if not mask_candidates:
             print(f"[WARN] No mask found for {stem} at {mask_pattern}")
@@ -287,12 +225,38 @@ def main():
         mask_b64 = to_b64_png(mask_img)
 
         # -----------------------------
+        # retrieving bounding box and grade information to be included in input info
+        # -----------------------------
+        bbox_json_path = os.path.join(MASKS_DIR, f"{stem}_num_to_bbox.json")  # adjust BBOX_DIR
+        with open(bbox_json_path, "r", encoding="utf-8") as f:
+            sup = json.load(f)
+
+        region_sup = {
+            "image_size": sup["mask_size"],  # h,w
+            "Gleason": sup["Gleason Score"],
+            "ISUP": sup["ISUP"],
+            "regions": {
+                rid: {
+                    "class": LABEL_ID_TO_NAME.get(int(r["label"]), int(r["label"])),
+                    "area": r["area"],
+                    "bbox_xyxy": r["bbox_xyxy"],
+                }
+                for rid, r in sup["components"].items()
+            }
+        }
+        # -----------------------------
         # build prompt (few-shot + instructions)
         # -----------------------------
-        fewshot_text = json.dumps(EXAMPLE_JSON, ensure_ascii=False, indent=2)
-        prompt_text  = USER_INSTRUCTIONS.replace("<FEW_SHOT_JSON>", fewshot_text)
+        prompt_text  = USER_INSTRUCTIONS
         prompt_text += f"\n\nImage ID: {image_id}"
-        # No per-region grade now; the label meanings are already in SYSTEM_MSG
+        prompt_text += "\n\nNumbered-region supervision (use for spatial grounding; do NOT mention numbers/bboxes in output):\n" + json.dumps(region_sup, ensure_ascii=False)
+        prompt_text += (
+              "\nRules:\n"
+              "- Use the spatial metadata above; do NOT infer location from visual salience.\n"
+              "- Any spatial wording MUST be consistent with quadrant and edge_contact.\n"
+              "- Any hierarchical phrases MUST be consistent with the Gleason and ISUP scores.\n"
+          )
+        
 
         # -----------------------------
         # API CALL: one call per image
