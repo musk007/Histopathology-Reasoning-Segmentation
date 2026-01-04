@@ -1,24 +1,30 @@
-#!/usr/bin/env bash
 set -euo pipefail
 
 IMAGES_DIR="/images_examples/colon_example"
-QUERIES_JSON="GlaS_gpt-5.1_0_original.json"
-OUT_DIR="Gemini_Seg/colon/original"
+MASKS_DIR="/images_examples/colon_example/masks"   
+JSON_PATH="/API_calls/json_files/masks_metadata.json"
+OUT_PATH="/API_calls/output_instructions/out_colon.json"
 
-IMAGE_EXT=".jpg"
-LAYOUT="regions"   # use: colon | breast | lung | prostate
+SYSTEM_TXT="/API_calls/prompts/system_msg.txt"
+USER_TXT="/API_calls/prompts/colon_prompt.txt"
 
-# put your key in an env var (recommended)
-GEMINI_API_KEY="AIzaSyB43TeThRy_jfPh0ZMPzZeodgC1C_hCy9A"
-# : "${GEMINI_API_KEY:?Set GEMINI_API_KEY in your environment}"
+GKEY=""
+API_KEY="GPT_API_key"
 
-python ../Segmentation_API_Glas.py \
-  --gemini_api_key "$GEMINI_API_KEY" \
-  --images_dir "$IMAGES_DIR" \
-  --queries_json "$QUERIES_JSON" \
-  --out_dir "$OUT_DIR" \
-  --image_ext "$IMAGE_EXT" \
-  --layout "$LAYOUT" \
-  --model "gemini-3-pro-image-preview" \
-  --temperature 0 \
-  --max_side 2048
+USE_GEMINI="${1:-0}"
+
+CMD=(python run_api_calls.py colon
+  --images_dir "$IMAGES_DIR"
+  --masks_dir "$MASKS_DIR"
+  --json_path "$JSON_PATH"
+  --out_path "$OUT_PATH"
+  --system_msg_path "$SYSTEM_TXT"
+  --user_instructions_path "$USER_TXT"
+  --gpt_api_key "$API_KEY"
+)
+
+if [[ "$USE_GEMINI" == "1" ]]; then
+  CMD+=(--use_gemini --gemini_api_key "$GKEY")
+fi
+
+"${CMD[@]}"
