@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-IMAGES_DIR="/Users/roba.almajzoub/Desktop/MBZU/2025/internship/codes/Github_code/images_examples/colon_example"
-QUERIES_JSON="/Users/roba.almajzoub/Desktop/MBZU/2025/internship/codes/updated_prompts_december/checked_instructions/GlaS_gpt-5.1_0_original.json"
-OUT_DIR="/Users/roba.almajzoub/Desktop/MBZU/2025/internship/gemini_feedback/generated_masks/NoPolygon/Gemini_Seg/colon/original"
+IMAGES_DIR="/images_examples/colon_example"
+QUERIES_JSON="GlaS_gpt-5.1_0_original.json"
+OUT_DIR="Gemini_Seg/colon/original"
+
+IMAGE_EXT=".jpg"
+LAYOUT="regions"   # use: colon | breast | lung | prostate
 
 # put your key in an env var (recommended)
 GEMINI_API_KEY="AIzaSyB43TeThRy_jfPh0ZMPzZeodgC1C_hCy9A"
@@ -14,5 +17,8 @@ python ../Segmentation_API_Glas.py \
   --images_dir "$IMAGES_DIR" \
   --queries_json "$QUERIES_JSON" \
   --out_dir "$OUT_DIR" \
+  --image_ext "$IMAGE_EXT" \
+  --layout "$LAYOUT" \
   --model "gemini-3-pro-image-preview" \
-  --temperature 0
+  --temperature 0 \
+  --max_side 2048
