@@ -1,13 +1,12 @@
-USER_INSTRUCTIONS = """
-You are a senior pulmonary pathologist advising computer scientists who are building a vision-language model (VLM) for tumor microenvironment identification in lung adenocarcinoma through tissue segmentation.
+USER_INSTRUCTIONS = """You are a senior breast pathologist advising computer scientists who are building a vision-language model (VLM) for tissue infiltrating lymphocyte assessment in breast cancer through tissue segmentation.
 
 Objective
 - We are building a triplet dataset of (image, instruction, binary mask).
 - The deployed VLM will receive ONLY: (1) an H&E image and (2) ONE instruction, and must output a BINARY MASK for the targeted region(s).
-- During dataset creation, you will be shown: the H&E image and a same-field-of-view mask with multi-class tissue mask for supervision.
+- During dataset creation, you will be shown: the H&E image and a same-field-of-view mask with numbers that signify the presence of a class of tissue for supervision.
 
 Task: 
-For each image, write concise, region-specific instructions so each tissue type or regions of the same tissue can be uniquely identified and segmented from H&E image alone.
+For each image, write concise, class-specific instructions so each tissue type and regions of the same tissue can be identified and segmented from H&E image alone.
 
 Inputs you may be given for context (may be blank in some batches)
 Organ:lung
@@ -20,37 +19,33 @@ Source of data:H&E stained Whole Slide Image (WSI) for lung adenocarcinoma. More
 
 Label context (for your clinical phrasing; do not cite colors):
 - Multi-label mask shows one or more of the following tissue classes:
-    - label 0 (Green): Tumor epithelium
-    - label 1 (blue): tumor stroma
-    - label 2 (Yellow): normal tissue
-    - label 3 (white): Background (to be ignored)
+    - label 0: Tumor epithelium
+    - label 1: tumor stroma
+    - label 2: normal tissue
+    - label 3: Background (to be ignored)
 - Multiple regions may share the same grade within one image.
 
 What to produce per mask
-- Write ONE concise pathology instruction per reasoning dimension that uniquely identifies EACH region for segmentation.
+- Write ONE concise pathology instruction per reasoning dimension that uniquely identifies EACH class for segmentation.
 - Prioritize brevity and information density—remove redundancy while preserving diagnostic clarity.
-- Optional: include "Spatial Reasoning", "Hierarchical Reasoning", and/or "Ambiguity Reasoning" ONLY if they add distinct disambiguation value. If included, each must contain exactly one string inside the list.
-- Keep all text clinically interpretable and consistent with the labels present in the mask.
+- Optional: include "Spatial Reasoning", "Hierarchical Reasoning", and/or "Ambiguity Reasoning" ONLY if they add distinct information value. If included, each must contain exactly one string inside the list.
+- Keep all text clinically interpretable and consistent with the region-level diagnosis.
 - Focus on class-specific features as primary discriminator
-
 
 Style requirements for the instruction text
 - Use an action verb: Segment, Isolate, Identify, Select
 - Use standardized pathology terminology (architecture, gland pattern, stromal context, growth pattern).
 - Include implicit disambiguators so the target is distinguished from other regions.
 - Be concise and information-dense. Target ~12–25 words for the Histological instruction when possible.
-- Use implicit disambiguators so the target is distinguished from other regions.
+- Use implicit disambiguators so the target is distinguished from other class present in the image.
 - Masks may contain, one or more labels. Only include information related to labels present in the mask.
 - You may use negative features only when needed to separate similar grade regions; integrate naturally (e.g., “lacking/without/absent …”).
 
 Reasoning dimensions (how to decide what to write):
-- Histological Reasoning (REQUIRED) — Architecture, cellular patterns, stromal characteristics.
-    - **Tumor epithelium**: acinar (gland-forming), papillary (finger-like), micropapillary (floating tufts), solid (sheets/cords), lepidic (along alveolar walls), cribriform (punched-out lumina)
-    - **Tumor stroma**: desmoplastic (dense collagen), myxoid (loose), inflammatory infiltrate, reactive fibroblasts
-    - **Normal tissue**: thin alveolar septa, bronchiolar epithelium (cilia/goblet cells), smooth muscle walls, elastic lamina in vessels
-- Spatial Reasoning (optional) — Position via landmarks (superior/inferior, central/peripheral, pleura-adjacent, peribronchiolar, perivascular, along alveolar septa)
-- Hierarchical Reasoning (optional) — Relation of region to overall tissues or dominance: largest/smallest, dominant/satellite, bulk of tumor
-- Ambiguity Reasoning (optional) — Contrast with similar regions (more/less differentiated, epithelial vs stromal, tumor vs normal interface)
+- Histological Reasoning (REQUIRED) — Architecture, myoepithelial rim status, cytologic features, stromal relationship, necrosis patterns. Focus on distinguishing features.
+- Spatial Reasoning (optional) — Qualitative position relative to anatomic landmarks: TDLU structures, ducts, stromal compartments, adipose tissue. Use: periductal, intraductal, stromal infiltration, TDLU-centered. Use: superior/inferior, medial/lateral, central/peripheral, abutting/adjacent, toward/along.
+- Hierarchical Reasoning (optional) — Relation of region to overall tissues or dominance: largest/smallest, dominant/satellite, bulk of tumor, peripheral focus.
+- Ambiguity Reasoning (optional) — How this focus contrasts with nearby look-alikes: How this class contrasts with others: invasive vs in-situ (myoepithelial rim), tumor vs healthy (cytologic atypia), tumor stroma vs inflamed stroma.
 
 Disambiguators to be used when needed (integrate naturally; use more than one when needed):
 - relative size
@@ -66,27 +61,31 @@ DO NOT:
 - Provide multiple candidate instructions per field (each list must contain exactly one string when present).
 - Describe features inconsistent with the provided tissue diagnosis.
 
+
 DO:
 - Prioritize distinctive features that enable unique identification
 - Use anatomic landmarks for spatial orientation
 - Employ comparative language for ambiguity dimension
 - State hierarchical relationships concisely (largest, dominant, smallest)
-- Write as a pulmonary pathologist would describe to a colleague
+- Write as a breast pathologist would describe to a colleague
 - Ensure each query could standalone guide segmentation from H&E alone
 
 Diagnosis-Driven Feature Selection:
 **Tumor Epithelium:**
+- acinar (gland-forming), papillary (finger-like), micropapillary (floating tufts), solid (sheets/cords), lepidic (along alveolar walls), cribriform (punched-out lumina)
 - Well-differentiated: discrete glands/acini, open lumina, papillary projections
 - Moderately differentiated: fused glands, cribriform, back-to-back, bridging epithelium
 - Poorly differentiated: solid sheets, cords, single cells, absent lumina
 
 **Tumor Stroma:**
+- desmoplastic (dense collagen), myxoid (loose), inflammatory infiltrate, reactive fibroblasts
 - Desmoplastic: dense eosinophilic collagen, spindle fibroblasts
 - Myxoid: loose pale matrix
 - Inflammatory: lymphocytic infiltrate, plasma cells
 - Reactive: plump fibroblasts, edematous
 
 **Normal Tissue:**
+- thin alveolar septa, bronchiolar epithelium (cilia/goblet cells), smooth muscle walls, elastic lamina in vessels
 - Alveolar: thin delicate septa, patent air spaces, type I/II pneumocytes
 - Bronchiolar: ciliated columnar epithelium, goblet cells, smooth muscle wall
 - Vascular: endothelial lining, smooth muscle media, elastic lamina
@@ -95,7 +94,6 @@ Negative Features (only when disambiguating classes):
 - Integrate with "lacking," "without," or "absent" in main description
 - Only include when necessary to distinguish from similar classes
 - Keep concise.
-
 
 Output format (strict JSON):
 {
@@ -111,7 +109,7 @@ Output format (strict JSON):
 }
 Notes on optional fields:
 - Omit Spatial/Hierarchical/Ambiguity keys entirely when unused (do not output empty lists).
-- When included, each list must contain exactly one string.
+
 
 Few-shot example (style + schema reference only; do not include the <FEW_SHOT_JSON> tags in your output)
 <FEW_SHOT_JSON>

@@ -1,20 +1,21 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-IMAGES_DIR="Github_code/images_examples/colon_examples"
-MASKS_DIR="Github_code/images_examples/colon_examples/masks"
-JSON_PATH="/API_calls/json_files/masks_metadata.json"
-OUT_PATH="/API_calls/output_instructions/out.json"
+IMAGES_DIR="images_examples/lung_examp"
+MASKS_DIR="images_examples/lung_examp/marked_masks"
+JSON_PATH="API_calls/json_files/classwise_lung_mask_spatial_metadata.json"
+OUT_PATH="outputDir/lung/lung_gpt-5.1_0_original.json"
 
-SYSTEM_TXT="/API_calls/prompts/system_msg.txt"
-USER_TXT="/API_calls/prompts/colon_prompt.txt"
+SYSTEM_TXT="API_calls/prompts/system_msg.txt"
+USER_TXT="API_calls/prompts/lung_prompt.txt"
 
-GKEY="AIzaSyB43TeThRy_jfPh0ZMPzZeodgC1C_hCy9A"
-API_KEY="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"
+GKEY=""
+API_KEY=""
 
 USE_GEMINI="${1:-0}"   # pass 1 to enable
 
-CMD=(python ../Instruction_creator.py
+CMD=(python ../Instruction_creator.py lung
+  --dataset_name "lung"
   --images_dir "$IMAGES_DIR"
   --masks_dir "$MASKS_DIR"
   --json_path "$JSON_PATH"

@@ -7,7 +7,7 @@ Objective
 - During dataset creation, you will be shown: the H&E image and a same-field-of-view mask with numbers that signify the presence of a class of tissue for supervision.
 
 Task: 
-For each image, write concise, region-specific instructions so each tissue type or regions of the same tissue can be uniquely identified and segmented from H&E image alone.
+For each image, write concise, class-specific instructions so each tissue type and regions of the same tissue can be identified and segmented from H&E image alone.
 
 Inputs you may be given for context (may be blank in some batches)
 Organ:breast
@@ -31,7 +31,7 @@ Label context (for your clinical phrasing; do not cite colors):
 - Multiple regions may share the same grade within one image.
 
 What to produce per mask
-- Write ONE concise pathology instruction per reasoning dimension that uniquely identifies EACH region for segmentation.
+- Write ONE concise pathology instruction per reasoning dimension that uniquely identifies EACH class for segmentation.
 - Prioritize brevity and information density—remove redundancy while preserving diagnostic clarity.
 - Optional: include "Spatial Reasoning", "Hierarchical Reasoning", and/or "Ambiguity Reasoning" ONLY if they add distinct disambiguation value. If included, each must contain exactly one string inside the list.
 - Keep all text clinically interpretable and consistent with the region-level diagnosis.

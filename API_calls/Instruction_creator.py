@@ -365,7 +365,7 @@ def run_prostate(args):
         prompt_text += (
             "\nRules:\n"
             "- Use the spatial metadata above; do NOT infer location from visual salience.\n"
-            "- Any spatial wording MUST be consistent with quadrant and edge_contact.\n"
+            "- Any spatial wording MUST be consistent with provided information about each the regions in the json file.\n"
             "- Any hierarchical phrases MUST be consistent with the Gleason and ISUP scores.\n"
         )
 
@@ -392,8 +392,10 @@ def run_prostate(args):
     print(f"[OK] Saved {len(all_data)} image entries to {args.out_path}")
 
 # -----------------------------
-# Subcommand: BREAST (single overlay mask per image + optional Gemini check)
+# Subcommand: BREAST / LUNG (single overlay mask per image + optional Gemini check)
 # -----------------------------
+
+
 BREAST_LABEL_ID_TO_NAME = {
     1: "Invasive tumor",
     2: "Tumor-associated stroma",
@@ -411,9 +413,28 @@ BREAST_CLASSES_DEFAULT = [
     "Necrosis not in-situ",
     "Inflamed stroma",
 ]
+LUNG_LABEL_ID_TO_NAME = {
+    0: "Tumor epithelium",
+    1: "Tumor stroma",
+    2: "Normal tissue",
+}
 
-def run_breast(args):
+LUNG_CLASSES_DEFAULT = [
+    "Tumor epithelium",
+    "Tumor stroma",
+    "Normal tissue",
+]
+
+def run_breast_lung(args):
     import numpy as np  # only needed here
+    if args.dataset_name == "lung":
+        default_classes = LUNG_CLASSES_DEFAULT
+        default_labels = LUNG_LABEL_ID_TO_NAME
+    elif args.dataset_name == "breast":
+        default_classes = BREAST_CLASSES_DEFAULT
+        default_labels = BREAST_LABEL_ID_TO_NAME
+    else:
+        raise ValueError(f"Invalid dataset name: {args.dataset_name}")
 
     def load_rgb_safe(path, max_side=2048):
         im = Image.open(path).convert("RGB")
@@ -426,14 +447,8 @@ def run_breast(args):
             im = im.resize((new_w, new_h), Image.LANCZOS)
         return im
 
-    def load_mask_safe(path, max_side=2048):
-        im = Image.open(path)
-        if im.mode not in ("L", "1"):
-            if im.mode in ("RGB", "RGBA", "P"):
-                arr = (np.array(im)[..., :3].sum(axis=-1) > 0).astype("uint8") * 255
-            else:
-                arr = (np.array(im) > 0).astype("uint8") * 255
-            im = Image.fromarray(arr, mode="L")
+    def load_overlay_safe(path, max_side=2048):
+        im = Image.open(path).convert("RGB")   # keep overlay colors + numbers
         w, h = im.size
         if max(w, h) > max_side:
             if w >= h:
@@ -458,9 +473,9 @@ def run_breast(args):
     MODEL = args.model
     temp = args.temperature
     MAX_RETRIES = args.max_retries
-    classes = args.classes if args.classes else BREAST_CLASSES_DEFAULT
+    classes = args.classes if args.classes else default_classes
 
-    with open(args.classwise_json_path, "r", encoding="utf-8") as f:
+    with open(args.json_path, "r", encoding="utf-8") as f:
         sup_all = json.load(f)
 
     all_data = {}
@@ -479,7 +494,8 @@ def run_breast(args):
             continue
 
         he_img = load_rgb_safe(image_path, max_side=2048)
-        mask_img = load_mask_safe(mask_path, max_side=2048)
+        mask_img = load_overlay_safe(mask_path, max_side=2048)
+        # mask_img = load_mask_safe(mask_path, max_side=2048)
         he_b64 = to_b64_png_sanitized(he_img)
         mask_b64 = to_b64_png_sanitized(mask_img)
 
@@ -489,18 +505,25 @@ def run_breast(args):
 
         sup = sup_all[image_id]
         # You can append this to the prompt if you want grounding; leaving minimal by default:
-        # region_sup = {
-        #     "image_size": sup.get("mask_size"),
-        #     "classes": {
-        #         rid: {
-        #             "class": BREAST_LABEL_ID_TO_NAME.get(int(r.get("label",-1)), int(r.get("label",-1))),
-        #             "adjacent_classes": r.get("adjacent_classes", []),
-        #         }
-        #         for rid, r in sup.get("classes", {}).items()
-        #     }
-        # }
+        region_sup = {
+            "image_size": sup.get("mask_size"),
+            "classes": {
+                rid: {
+                    "class": default_labels.get(int(r.get("label",-1)), int(r.get("label",-1))),
+                    "adjacent_classes": r.get("adjacent_classes", []),
+                }
+                for rid, r in sup.get("classes", {}).items()
+            }
+        }
 
         prompt_text = USER_INSTRUCTIONS + f"\n\nImage ID: {image_id}"
+        prompt_text += "\n\nNumbered-region supervision (use for spatial grounding; do NOT mention numbers/bboxes in output):\n"
+        prompt_text += json.dumps(region_sup, ensure_ascii=False)
+        prompt_text += (
+            "\nRules:\n"
+            "- Use the spatial metadata above; do NOT infer location from visual salience.\n"
+            "- Any spatial/dimensional wording MUST be consistent with provided information about each the regions in the json file.\n"
+        )
 
         resp = client.chat.completions.create(
             model=MODEL,
@@ -599,21 +622,25 @@ def build_parser():
     pr.add_argument("--temperature", type=float, default=0)
 
     # ---- breast ----
-    b = sub.add_parser("breast")
-    b.add_argument("--images_dir", required=True)
-    b.add_argument("--masks_dir", required=True)
-    b.add_argument("--classwise_json_path", required=True)
-    b.add_argument("--out_path", required=True)
-    b.add_argument("--system_msg_path", required=True)
-    b.add_argument("--user_instructions_path", required=True)
-    b.add_argument("--gpt_api_key", required=True)
-    b.add_argument("--model", default="gpt-5.1")
-    b.add_argument("--temperature", type=float, default=0)
-    b.add_argument("--use_gemini", action="store_true")
-    b.add_argument("--gemini_api_key", default=None)
-    b.add_argument("--gemini_model", default=GMODEL_DEFAULT)
-    b.add_argument("--max_retries", type=int, default=2)
-    b.add_argument("--classes", nargs="*", default=None)  # optional override
+    for name in ("breast", "lung"):
+        b = sub.add_parser(name)
+        b.set_defaults(dataset_name=name)  # auto-set based on subcommand:
+        
+        b.add_argument("--dataset_name", required=True)
+        b.add_argument("--images_dir", required=True)
+        b.add_argument("--masks_dir", required=True)
+        b.add_argument("--json_path", required=True)
+        b.add_argument("--out_path", required=True)
+        b.add_argument("--system_msg_path", required=True)
+        b.add_argument("--user_instructions_path", required=True)
+        b.add_argument("--gpt_api_key", required=True)
+        b.add_argument("--model", default="gpt-5.1")
+        b.add_argument("--temperature", type=float, default=0)
+        b.add_argument("--use_gemini", action="store_true")
+        b.add_argument("--gemini_api_key", default=None)
+        b.add_argument("--gemini_model", default=GMODEL_DEFAULT)
+        b.add_argument("--max_retries", type=int, default=2)
+        b.add_argument("--classes", nargs="*", default=None)  # optional override
 
     return p
 
@@ -624,7 +651,9 @@ def main():
     elif args.cmd == "prostate":
         run_prostate(args)
     elif args.cmd == "breast":
-        run_breast(args)
+        run_breast_lung(args)
+    elif args.cmd == "lung":
+        run_breast_lung(args)
     else:
         raise ValueError(args.cmd)
 
