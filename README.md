@@ -18,14 +18,14 @@ conda activate histopathology-seg
 #### Note: Please make sure to fill the corresponding fields in the bash files
 ### Stage 1 — Instruction Generation (GPT)
 - Generates **pathologist-style segmentation instructions**
-- Uses **pre-computed spatial metadata** (bbox, centroid, quadrant, edge contact) available for the colon dataset GlaS at API_calls/json_files/masks_metadata.json
+- Uses **pre-computed spatial metadata** (bbox, centroid, quadrant, edge contact) available for the colon dataset GlaS at API_calls/json_files/masks_metadata.json, and similar information for the other datasets for prostate, breast and lung.
 - Outputs structured JSON per image and per region
 - Optionally verifies instructions using **Gemini**
 
 To run this code run the following command:
 
 ```bash
-$ bash scripts/create_glas_instruction.sh
+$ bash scripts/instruction_creator.sh
 ```
 
 ### Stage 2 — Mask Generation (Gemini)
