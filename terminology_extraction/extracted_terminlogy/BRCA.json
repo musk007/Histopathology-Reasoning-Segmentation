@@ -1,0 +1,117 @@
+{
+  "core_terms": [
+    "solid nests of atypical epithelial cells",
+    "single‑file infiltrating tumor cells",
+    "tubule or gland formation",
+    "cribriform epithelial proliferation",
+    "comedo‑type central necrosis",
+    "ductal carcinoma in situ pattern",
+    "lobular carcinoma in situ pattern",
+    "preserved myoepithelial cell layer",
+    "desmoplastic stromal reaction",
+    "stromal fibrosis",
+    "myxoid stroma",
+    "tumor‑infiltrating lymphocytes",
+    "hyalinized stroma",
+    "fibroglandular breast tissue",
+    "simple round glands with uniform nuclei",
+    "coagulative tumor necrosis",
+    "foamy histiocyte aggregates",
+    "neutrophil‑rich necrotic debris",
+    "lymphoplasmacytic stromal infiltrate",
+    "granulation‑type inflamed stroma"
+  ],
+  "term_map": {
+    "solid sheets of tumor cells": "solid nests of atypical epithelial cells",
+    "syncytial growth pattern": "solid nests of atypical epithelial cells",
+    "single files of discohesive cells": "single‑file infiltrating tumor cells",
+    "linear cords of tumor cells": "single‑file infiltrating tumor cells",
+    "tubular differentiation": "tubule or gland formation",
+    "glandular acinar spaces": "tubule or gland formation",
+    "cribriform DCIS": "cribriform epithelial proliferation",
+    "fenestrated epithelial bridges": "cribriform epithelial proliferation",
+    "central comedo necrosis": "comedo‑type central necrosis",
+    "comedonecrosis": "comedo‑type central necrosis",
+    "ductal carcinoma in situ": "ductal carcinoma in situ pattern",
+    "intraductal carcinoma": "ductal carcinoma in situ pattern",
+    "lobular carcinoma in situ": "lobular carcinoma in situ pattern",
+    "in situ lobular neoplasia": "lobular carcinoma in situ pattern",
+    "continuous myoepithelial rim": "preserved myoepithelial cell layer",
+    "intact myoepithelial layer": "preserved myoepithelial cell layer",
+    "desmoplastic stroma": "desmoplastic stromal reaction",
+    "reactive desmoplasia": "desmoplastic stromal reaction",
+    "stromal fibrosis": "stromal fibrosis",
+    "fibrous mastopathy": "stromal fibrosis",
+    "myxoid change in stroma": "myxoid stroma",
+    "loose myxoid matrix": "myxoid stroma",
+    "lymphocytic infiltrate": "tumor‑infiltrating lymphocytes",
+    "prominent inflammation around tumor": "tumor‑infiltrating lymphocytes",
+    "hyalinized fibrous stroma": "hyalinized stroma",
+    "dense collagenous stroma": "hyalinized stroma",
+    "fibroglandular tissue": "fibroglandular breast tissue",
+    "heterogeneously dense breast tissue": "fibroglandular breast tissue",
+    "normal terminal duct lobular units": "simple round glands with uniform nuclei",
+    "benign acini with uniform nuclei": "simple round glands with uniform nuclei",
+    "coagulative necrosis of tumor": "coagulative tumor necrosis",
+    "geographic necrosis": "coagulative tumor necrosis",
+    "foamy macrophages": "foamy histiocyte aggregates",
+    "lipid‑laden histiocytes": "foamy histiocyte aggregates",
+    "neutrophilic debris in ducts": "neutrophil‑rich necrotic debris",
+    "suppurative necrosis": "neutrophil‑rich necrotic debris",
+    "chronic inflammatory infiltrate": "lymphoplasmacytic stromal infiltrate",
+    "plasma cell–rich inflammation": "lymphoplasmacytic stromal infiltrate",
+    "granulation tissue–like stroma": "granulation‑type inflamed stroma",
+    "reactive granulation stroma": "granulation‑type inflamed stroma"
+  },
+  "patterns": [
+    "Identify areas of solid nests of atypical epithelial cells within fibrous stroma.",
+    "Mark ducts showing cribriform epithelial proliferation with central comedo‑type necrosis.",
+    "Outline single‑file infiltrating tumor cells dissecting through desmoplastic stroma.",
+    "Label intact ducts with preserved myoepithelial cell layer and simple round glands.",
+    "Segment stromal regions with dense fibrosis and prominent lymphoplasmacytic infiltrate."
+  ],
+  "class_feature_map": {
+    "Invasive tumor": [
+      "solid nests of atypical epithelial cells",
+      "single‑file infiltrating tumor cells",
+      "tubule or gland formation",
+      "desmoplastic stromal reaction",
+      "coagulative tumor necrosis"
+    ],
+    "Tumor-associated stroma": [
+      "desmoplastic stromal reaction",
+      "stromal fibrosis",
+      "myxoid stroma",
+      "hyalinized stroma",
+      "tumor‑infiltrating lymphocytes"
+    ],
+    "In-situ tumor": [
+      "ductal carcinoma in situ pattern",
+      "lobular carcinoma in situ pattern",
+      "cribriform epithelial proliferation",
+      "comedo‑type central necrosis",
+      "preserved myoepithelial cell layer"
+    ],
+    "Healthy glands": [
+      "simple round glands with uniform nuclei",
+      "fibroglandular breast tissue",
+      "preserved myoepithelial cell layer",
+      "stromal fibrosis",
+      "hyalinized stroma"
+    ],
+    "Necrosis": [
+      "coagulative tumor necrosis",
+      "comedo‑type central necrosis",
+      "neutrophil‑rich necrotic debris",
+      "foamy histiocyte aggregates",
+      "granulation‑type inflamed stroma"
+    ],
+    "Inflamed stroma": [
+      "tumor‑infiltrating lymphocytes",
+      "lymphoplasmacytic stromal infiltrate",
+      "granulation‑type inflamed stroma",
+      "stromal fibrosis",
+      "myxoid stroma"
+    ]
+  }
+}
