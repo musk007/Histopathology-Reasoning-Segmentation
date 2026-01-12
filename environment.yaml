@@ -15,3 +15,5 @@ dependencies:
       - openai
       - google-genai
       - surface-distance
+      - requests
+      - beautifulsoup4

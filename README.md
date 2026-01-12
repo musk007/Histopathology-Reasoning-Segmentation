@@ -16,7 +16,17 @@ conda activate histopathology-seg
 ```
 
 #### Note: Please make sure to fill the corresponding fields in the bash files
-### Stage 1 — Instruction Generation (GPT)
+### Stage 1 — Cancer-specific terminology extraction (GPT)
+- In this stage we utilize API calls to an MLLM to extract cancer-specific terminology from TCGA reports as well as online resources (URLs). 
+- 30 random reports were chosen per cancer type and passed along with the URLs to the LLM.
+- Reports from the following studies were downloaded from TCGA and included in the analysis
+    - [PRAD](https://portal.gdc.cancer.gov/projects/TCGA-PRAD)
+    - [COAD](https://portal.gdc.cancer.gov/projects/TCGA-COAD)
+    - [BRCA](https://portal.gdc.cancer.gov/projects/TCGA-BRCA)
+    - [LUAD](https://portal.gdc.cancer.gov/projects/TCGA-LUAD)
+
+- To extract the terminologies run the following [jupyrt notebook](terminology_extraction/terminology_extractor.ipynb).
+### Stage 2 — Instruction Generation (GPT)
 - Generates **pathologist-style segmentation instructions**
 - Uses **pre-computed spatial metadata** (bbox, centroid, quadrant, edge contact) available for the colon dataset GlaS at API_calls/json_files/masks_metadata.json, and similar information for the other datasets for prostate, breast and lung.
 - Outputs structured JSON per image and per region
@@ -28,7 +38,7 @@ To run this code run the following command:
 $ bash scripts/instruction_creator.sh
 ```
 
-### Stage 2 — Mask Generation (Gemini)
+### Stage 3 — Mask Generation (Gemini)
 - Consumes GPT-generated instructions
 - Produces **binary (black/white) segmentation masks**
 - Saves masks using **region IDs as filenames** (evaluation-friendly)
@@ -40,7 +50,7 @@ $ bash scripts/Gemini_segmentation.sh
 ```
 
 
-### Stage 3 — Evaluate Generated Masks
+### Stage 4 — Evaluate Generated Masks
 - Loades the Gemini-generated masks
 - Compares them to the groundtruth masks
 - Creates a csv file for output
