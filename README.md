@@ -26,6 +26,8 @@ conda activate histopathology-seg
     - [LUAD](https://portal.gdc.cancer.gov/projects/TCGA-LUAD)
 
 - To extract the terminologies run the following [jupyrt notebook](terminology_extraction/terminology_extractor.ipynb).
+- The extracted terminologies are available [here](terminology_extraction/extracted_terminlogy).
+
 ### Stage 2 — Instruction Generation (GPT)
 - Generates **pathologist-style segmentation instructions**
 - Uses **pre-computed spatial metadata** (bbox, centroid, quadrant, edge contact) available for the colon dataset GlaS at API_calls/json_files/masks_metadata.json, and similar information for the other datasets for prostate, breast and lung.
