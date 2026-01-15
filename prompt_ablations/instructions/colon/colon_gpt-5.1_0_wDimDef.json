@@ -1,0 +1,690 @@
+{
+  "testA_1": {
+    "diagnosis": null,
+    "regions": {
+      "testA_1_query_mask_02": {
+        "gpt": {
+          "diagnosis": "benign",
+          "glands": {
+            "testA_1_query_mask_02": {
+              "Histological Reasoning": [
+                "Segment the large, well-formed round colonic crypt cross-section with open central lumen, abundant goblet mucin, and uniformly basal nuclei without stratification or architectural irregularity."
+              ],
+              "Spatial Reasoning": [
+                "Occupying the inferior-central region, extending from the lower edge toward the mid-field mucosa."
+              ],
+              "Hierarchical Reasoning": [
+                "One of the largest, most expansile benign crypt profiles in this field."
+              ]
+            }
+          }
+        }
+      },
+      "testA_1_query_mask_03": {
+        "gpt": {
+          "diagnosis": "benign",
+          "glands": {
+            "testA_1_query_mask_03": {
+              "Histological Reasoning": [
+                "Segment the large, well-formed round crypt cross-section with wide open central lumen and abundant goblet mucin, showing uniform basal nuclei without stratification or architectural irregularity."
+              ],
+              "Spatial Reasoning": [
+                "Inferior-right peripheral region, partially extending beyond the image border."
+              ],
+              "Hierarchical Reasoning": [
+                "One of the largest, most superficially located benign crypts in this field."
+              ]
+            }
+          }
+        }
+      },
+      "testA_1_query_mask_04": {
+        "gpt": {
+          "diagnosis": "benign",
+          "glands": {
+            "testA_1_query_mask_04": {
+              "Histological Reasoning": [
+                "Segment well-formed round crypt cross-section with wide open central lumen, abundant radial goblet mucin, and uniform basally aligned nuclei without stratification or architectural irregularity."
+              ],
+              "Spatial Reasoning": [
+                "Inferior-left peripheral mucosa, partially cropped at the image border."
+              ]
+            }
+          }
+        }
+      },
+      "testA_1_query_mask_largest": {
+        "gpt": {
+          "diagnosis": "benign",
+          "glands": {
+            "testA_1_query_mask_largest": {
+              "Histological Reasoning": [
+                "Segment the large, well-formed tubular crypt with continuous open lumen, abundant goblet cell mucin, and orderly single-layer epithelium showing preserved basal nuclear polarity without stratification."
+              ],
+              "Spatial Reasoning": [
+                "Occupying the central-to-right portion of the field, extending obliquely from mid-right toward the inferior edge."
+              ],
+              "Hierarchical Reasoning": [
+                "Largest and most elongated benign crypt spanning across multiple adjacent smaller round crypt profiles."
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "testA_10": {
+    "diagnosis": null,
+    "regions": {
+      "testA_10_query_mask_02": {
+        "gpt": {
+          "diagnosis": "benign",
+          "glands": {
+            "testA_10_query_mask_02": {
+              "Histological Reasoning": [
+                "Segment the large, well-formed round crypt in cross-section with open central lumen, abundant goblet mucin, and orderly basally aligned nuclei without stratification or architectural distortion."
+              ],
+              "Spatial Reasoning": [
+                "Inferior-left peripheral mucosa, forming the most prominent superficial crypt at the image edge."
+              ],
+              "Hierarchical Reasoning": [
+                "Largest and most superficially located benign crypt within this field."
+              ]
+            }
+          }
+        }
+      },
+      "testA_10_query_mask_03": {
+        "gpt": {
+          "diagnosis": "benign",
+          "glands": {
+            "testA_10_query_mask_03": {
+              "Histological Reasoning": [
+                "Segment well-formed round crypt cross-section with open central lumen and abundant goblet mucin, showing uniform basally oriented nuclei without stratification or architectural irregularity."
+              ],
+              "Spatial Reasoning": [
+                "Inferior-central mucosa near the lower image border, slightly left of midline within a row of similar benign crypts."
+              ]
+            }
+          }
+        }
+      },
+      "testA_10_query_mask_largest": {
+        "gpt": {
+          "diagnosis": "benign",
+          "glands": {
+            "testA_10_query_mask_largest": {
+              "Histological Reasoning": [
+                "Segment the broad superficial mucosal band composed of tightly packed but well-formed round crypt cross-sections with open lumina, abundant goblet mucin, and preserved basal nuclear polarity without architectural distortion."
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "testA_13": {
+    "diagnosis": null,
+    "regions": {
+      "testA_13_query_mask_02": {
+        "gpt": {
+          "diagnosis": "moderately differentiated",
+          "glands": {
+            "testA_13_query_mask_02": {
+              "Histological Reasoning": [
+                "Segment the elongated tubular malignant gland with irregular luminal contour, depleted goblet mucin, and stratified hyperchromatic nuclei showing partial loss of polarity within desmoplastic stroma."
+              ],
+              "Spatial Reasoning": [
+                "Located along the extreme left edge of the image, extending vertically through the full mucosal depth."
+              ],
+              "Hierarchical Reasoning": [
+                "Tallest and most continuous tubular gland along the left margin compared with adjacent fragmented glands."
+              ]
+            }
+          }
+        }
+      },
+      "testA_13_query_mask_03": {
+        "gpt": {
+          "diagnosis": "moderately differentiated",
+          "glands": {
+            "testA_13_query_mask_03": {
+              "Histological Reasoning": [
+                "Segment the elongated tubular crypt with narrow slit-like lumen, depleted goblet mucin, and stratified hyperchromatic nuclei, lacking well-formed round architecture or abundant mucin."
+              ],
+              "Spatial Reasoning": [
+                "Located in the superior-left region, oriented vertically within desmoplastic stroma between adjacent distorted glands."
+              ]
+            }
+          }
+        }
+      },
+      "testA_13_query_mask_largest": {
+        "gpt": {
+          "diagnosis": "moderately differentiated",
+          "glands": {
+            "testA_13_query_mask_largest": {
+              "Histological Reasoning": [
+                "Segment the tall irregular tubular crypt with elongated slit-like lumen, crowded hyperchromatic epithelium, reduced goblet mucin, and partial loss of nuclear polarity within desmoplastic stroma."
+              ],
+              "Spatial Reasoning": [
+                "Occupying the far right peripheral edge, extending vertically from deep to superficial mucosa."
+              ],
+              "Hierarchical Reasoning": [
+                "Largest and most continuous neoplastic crypt profile along the right margin."
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "testA_21": {
+    "diagnosis": null,
+    "regions": {
+      "testA_21_query_mask_02": {
+        "gpt": {
+          "diagnosis": "benign",
+          "glands": {
+            "testA_21_query_mask_02": {
+              "Histological Reasoning": [
+                "Segment elongated longitudinal colonic crypt with continuous lumen, abundant goblet cell mucin, and basally aligned uniform nuclei, separated from neighbors by intact lamina propria."
+              ],
+              "Spatial Reasoning": [
+                "Inferior-central region, vertically oriented crypt extending from mid to deep mucosa."
+              ],
+              "Hierarchical Reasoning": [
+                "One of the longest well-formed benign crypts within this mucosal field."
+              ]
+            }
+          }
+        }
+      },
+      "testA_21_query_mask_03": {
+        "gpt": {
+          "diagnosis": "benign",
+          "glands": {
+            "testA_21_query_mask_03": {
+              "Histological Reasoning": [
+                "Segment the well-formed round crypt cross-section with a central pale mucin-filled lumen, abundant goblet cells, and uniform basally oriented nuclei without architectural irregularity."
+              ],
+              "Spatial Reasoning": [
+                "Located in the superior-central mucosa just beneath the superficial lymphoplasmacytic infiltrate."
+              ],
+              "Hierarchical Reasoning": [
+                "Most discrete, round, superficially located benign crypt among the upper mucosal glands."
+              ]
+            }
+          }
+        }
+      },
+      "testA_21_query_mask_04": {
+        "gpt": {
+          "diagnosis": "benign",
+          "glands": {
+            "testA_21_query_mask_04": {
+              "Histological Reasoning": [
+                "Segment the superficial cross-sectioned crypt at the extreme left edge showing round contour, open pale lumen, abundant goblet mucin, and preserved basal nuclear polarity without architectural irregularity."
+              ],
+              "Spatial Reasoning": [
+                "Extreme left margin in superficial mucosa, partially cropped by the image border."
+              ]
+            }
+          }
+        }
+      },
+      "testA_21_query_mask_largest": {
+        "gpt": {
+          "diagnosis": "benign",
+          "glands": {
+            "testA_21_query_mask_largest": {
+              "Histological Reasoning": [
+                "Segment the elongated longitudinal colonic crypt with continuous pale luminal track, abundant goblet mucin, and orderly basally aligned nuclei, lacking architectural irregularity or fusion with adjacent crypts."
+              ],
+              "Spatial Reasoning": [
+                "Inferior-right mucosa, vertically oriented crypt extending toward the image center, bordered laterally by similar parallel benign crypts."
+              ],
+              "Hierarchical Reasoning": [
+                "Most prominent and longest longitudinally sectioned crypt within this parallel benign crypt array."
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "testA_3": {
+    "diagnosis": null,
+    "regions": {
+      "testA_3_query_mask_02": {
+        "gpt": {
+          "diagnosis": "moderately differentiated",
+          "glands": {
+            "testA_3_query_mask_02": {
+              "Histological Reasoning": [
+                "Segment the elongated moderately dysplastic tubular gland with irregular slit-like lumen, reduced goblet mucin, and stratified hyperchromatic nuclei showing partial loss of polarity within desmoplastic stroma."
+              ],
+              "Spatial Reasoning": [
+                "Superior obliquely oriented gland running from left to right along the stromal interface."
+              ],
+              "Hierarchical Reasoning": [
+                "Longest superficially located neoplastic gland bordering the surrounding desmoplastic stroma."
+              ]
+            }
+          }
+        }
+      },
+      "testA_3_query_mask_03": {
+        "gpt": {
+          "diagnosis": "moderately differentiated",
+          "glands": {
+            "testA_3_query_mask_03": {
+              "Histological Reasoning": [
+                "Segment the partially visible irregular tubular gland along the left image edge showing crowded stratified nuclei, reduced goblet mucin, and moderately complex luminal folding consistent with moderately differentiated adenocarcinoma."
+              ],
+              "Spatial Reasoning": [
+                "Elongated gland running vertically along the superior-left image border, with only its medial epithelial contour fully visible."
+              ]
+            }
+          }
+        }
+      },
+      "testA_3_query_mask_largest": {
+        "gpt": {
+          "diagnosis": "moderately differentiated",
+          "glands": {
+            "testA_3_query_mask_largest": {
+              "Histological Reasoning": [
+                "Segment the large irregularly contoured malignant gland with complex folded lumen, crowded stratified hyperchromatic nuclei, and depleted goblet mucin within desmoplastic stroma, lacking cribriform luminal obliteration."
+              ],
+              "Spatial Reasoning": [
+                "Occupying the inferior and central portion of the image, extending from left edge toward the midline within invasive mucosa."
+              ],
+              "Hierarchical Reasoning": [
+                "Dominant and most expansive invasive glandular structure in this field."
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "testA_31": {
+    "diagnosis": null,
+    "regions": {
+      "testA_31_query_mask_02": {
+        "gpt": {
+          "diagnosis": "benign",
+          "glands": {
+            "testA_31_query_mask_02": {
+              "Histological Reasoning": [
+                "Segment the elongated longitudinal colonic crypt with continuous open lumen, abundant goblet cell mucin, and basally aligned uniform nuclei, lacking architectural irregularity or nuclear stratification."
+              ],
+              "Spatial Reasoning": [
+                "Inferior-right edge of the mucosa, extending vertically from deep toward superficial region."
+              ],
+              "Hierarchical Reasoning": [
+                "Most peripherally located intact benign crypt along the right border of the mucosal glandular array."
+              ]
+            }
+          }
+        }
+      },
+      "testA_31_query_mask_03": {
+        "gpt": {
+          "diagnosis": "benign",
+          "glands": {
+            "testA_31_query_mask_03": {
+              "Histological Reasoning": [
+                "Segment the inferior-left elongated tubular crypt in longitudinal view with continuous open lumen, abundant goblet mucin, and orderly single-layer epithelium showing preserved basal nuclear polarity without crowding or fusion."
+              ],
+              "Spatial Reasoning": [
+                "Inferior-left mucosal region, deepest visible crypt adjacent to underlying stroma band."
+              ],
+              "Hierarchical Reasoning": [
+                "Most laterally positioned intact benign crypt within the longitudinal crypt row."
+              ]
+            }
+          }
+        }
+      },
+      "testA_31_query_mask_04": {
+        "gpt": {
+          "diagnosis": "benign",
+          "glands": {
+            "testA_31_query_mask_04": {
+              "Histological Reasoning": [
+                "Segment the rightmost elongated tubular crypt with continuous open lumen, abundant goblet mucin, and orderly single-layered epithelium showing preserved basal nuclear polarity without stratification."
+              ],
+              "Spatial Reasoning": [
+                "Inferior-right mucosa, deepest visible crypt adjacent to the image border."
+              ],
+              "Hierarchical Reasoning": [
+                "Most laterally positioned intact benign crypt in this field."
+              ]
+            }
+          }
+        }
+      },
+      "testA_31_query_mask_largest": {
+        "gpt": {
+          "diagnosis": "benign",
+          "glands": {
+            "testA_31_query_mask_largest": {
+              "Histological Reasoning": [
+                "Segment elongated longitudinal colonic crypt with continuous open lumen, abundant goblet mucin, and single-layer epithelium showing basal nuclear polarity without stratification or architectural irregularity."
+              ],
+              "Spatial Reasoning": [
+                "Inferior-right mucosal region extending from mid-mucosa toward the deep mucosa."
+              ],
+              "Hierarchical Reasoning": [
+                "Most vertically elongated well-formed crypt within the visible mucosal field."
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "testA_46": {
+    "diagnosis": null,
+    "regions": {
+      "testA_46_query_mask_02": {
+        "gpt": {
+          "diagnosis": "benign",
+          "glands": {
+            "testA_46_query_mask_02": {
+              "Histological Reasoning": [
+                "Segment the elongated benign tubular crypt in longitudinal view with continuous lumen, abundant goblet mucin, and uniform basally aligned nuclei separated by intact lamina propria."
+              ],
+              "Spatial Reasoning": [
+                "Located in the superior-central region, oriented diagonally from lower-left to upper-right, bordered by similar parallel crypts."
+              ]
+            }
+          }
+        }
+      },
+      "testA_46_query_mask_03": {
+        "gpt": {
+          "diagnosis": "benign",
+          "glands": {
+            "testA_46_query_mask_03": {
+              "Histological Reasoning": [
+                "Segment the inferior-right elongated tubular crypt with open central lumen, abundant goblet mucin, and uniform basally aligned nuclei, lacking architectural irregularity or nuclear stratification."
+              ],
+              "Spatial Reasoning": [
+                "Inferior-right corner crypt extending obliquely toward the image center, bordered by pale lamina propria."
+              ]
+            }
+          }
+        }
+      },
+      "testA_46_query_mask_largest": {
+        "gpt": {
+          "diagnosis": "benign",
+          "glands": {
+            "testA_46_query_mask_largest": {
+              "Histological Reasoning": [
+                "Segment the large elongated benign tubular crypt with continuous pale mucin-filled lumen, abundant goblet cells, and a single orderly epithelial layer with basally aligned nuclei."
+              ],
+              "Spatial Reasoning": [
+                "Occupying the inferior-left peripheral edge, extending off the image border within the superficial to mid-mucosa."
+              ],
+              "Hierarchical Reasoning": [
+                "Largest and most laterally extensive well-formed crypt in this field."
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "testB_3": {
+    "diagnosis": null,
+    "regions": {
+      "testB_3_query_mask_02": {
+        "gpt": {
+          "diagnosis": "moderately differentiated",
+          "glands": {
+            "testB_3_query_mask_02": {
+              "Histological Reasoning": [
+                "Segment the superior elongated malignant gland with irregular contour, partially preserved lumen, depleted goblet mucin, and stratified hyperchromatic nuclei showing moderate architectural distortion without complete luminal obliteration."
+              ],
+              "Spatial Reasoning": [
+                "Superior-central region, vertically oriented gland extending from the top edge into surrounding desmoplastic stroma."
+              ],
+              "Hierarchical Reasoning": [
+                "Most vertically elongated gland within this moderately crowded carcinomatous cluster."
+              ]
+            }
+          }
+        }
+      },
+      "testB_3_query_mask_03": {
+        "gpt": {
+          "diagnosis": "moderately differentiated",
+          "glands": {
+            "testB_3_query_mask_03": {
+              "Histological Reasoning": [
+                "Segment the large irregular tubular carcinoma gland at the superior-right edge showing crowded hyperchromatic stratified nuclei, depleted goblet mucin, and partially preserved slit-like lumen within desmoplastic stroma."
+              ],
+              "Spatial Reasoning": [
+                "Superior-right peripheral region extending to the image border."
+              ],
+              "Hierarchical Reasoning": [
+                "Largest peripheral malignant gland abutting the stromal interface."
+              ]
+            }
+          }
+        }
+      },
+      "testB_3_query_mask_largest": {
+        "gpt": {
+          "diagnosis": "moderately differentiated",
+          "glands": {
+            "testB_3_query_mask_largest": {
+              "Histological Reasoning": [
+                "Segment the large irregular tubular adenocarcinoma gland along the left border showing crowded stratified nuclei, reduced goblet mucin, and partially preserved slit-like lumen within desmoplastic stroma."
+              ],
+              "Spatial Reasoning": [
+                "Elongated gland running from superior-left toward inferior-left edge, forming the entire left peripheral border of the tissue section."
+              ],
+              "Hierarchical Reasoning": [
+                "Largest and most continuous moderately differentiated gland spanning the left margin compared with smaller surrounding glands."
+              ],
+              "Ambiguity Reasoning": [
+                "More elongated and circumferential than adjacent rounded glands, yet lacking the cribriform fusion seen in more poorly differentiated areas."
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "testB_4": {
+    "diagnosis": null,
+    "regions": {
+      "testB_4_query_mask_02": {
+        "gpt": {
+          "diagnosis": "benign",
+          "glands": {
+            "testB_4_query_mask_02": {
+              "Histological Reasoning": [
+                "Segment the superficial, longitudinally sectioned colonic crypt with continuous lumen, abundant goblet cell mucin, and orderly single-layer epithelium showing preserved basal nuclear polarity without crowding or fusion."
+              ],
+              "Spatial Reasoning": [
+                "Occupying the superior-left edge of the mucosa, extending obliquely toward the image center along the luminal surface."
+              ],
+              "Hierarchical Reasoning": [
+                "Most extensive superficially located benign crypt spanning the upper left margin of the field."
+              ]
+            }
+          }
+        }
+      },
+      "testB_4_query_mask_03": {
+        "gpt": {
+          "diagnosis": "benign",
+          "glands": {
+            "testB_4_query_mask_03": {
+              "Histological Reasoning": [
+                "Segment the inferior elongated tubular crypt cross-section with open lumen, abundant goblet mucin, and orderly single-layered epithelium showing basal nuclear polarity without stratification or architectural irregularity."
+              ],
+              "Spatial Reasoning": [
+                "Inferior-central border of the image, partially extending off the lower edge within superficial to mid-mucosa."
+              ],
+              "Hierarchical Reasoning": [
+                "Most inferiorly located well-formed benign crypt in this field."
+              ]
+            }
+          }
+        }
+      },
+      "testB_4_query_mask_largest": {
+        "gpt": {
+          "diagnosis": "benign",
+          "glands": {
+            "testB_4_query_mask_largest": {
+              "Histological Reasoning": [
+                "Segment the large longitudinal colonic crypt with continuous open lumen, abundant goblet mucin, and single-layer epithelium showing basal nuclear polarity without stratification or architectural irregularity."
+              ],
+              "Spatial Reasoning": [
+                "Extends obliquely from left-central toward right-lower field, bordered externally by pale loose stroma."
+              ],
+              "Hierarchical Reasoning": [
+                "Most extensive, smoothly contoured benign crypt spanning the central mucosal region."
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "train_81": {
+    "diagnosis": null,
+    "regions": {
+      "train_81_query_mask_02": {
+        "gpt": {
+          "diagnosis": "moderately differentiated",
+          "glands": {
+            "train_81_query_mask_02": {
+              "Histological Reasoning": [
+                "Segment the large irregular neoplastic gland with partially preserved central lumen, crowded stratified nuclei, and reduced goblet mucin embedded within desmoplastic stroma, lacking cribriform fusion or complete luminal obliteration."
+              ],
+              "Spatial Reasoning": [
+                "Occupying the inferior-left region, forming a broad curved glandular profile adjacent to dense fibrotic stroma superiorly."
+              ],
+              "Hierarchical Reasoning": [
+                "Largest and most continuous moderately atypical gland within the left-sided tumor cluster."
+              ],
+              "Ambiguity Reasoning": [
+                "More expansile and lumen-forming than adjacent fragmented tumor nests while more irregular and crowded than any residual benign-appearing crypts."
+              ]
+            }
+          }
+        }
+      },
+      "train_81_query_mask_03": {
+        "gpt": {
+          "diagnosis": "moderately differentiated",
+          "glands": {
+            "train_81_query_mask_03": {
+              "Histological Reasoning": [
+                "Segment irregular moderately differentiated gland with partially preserved lumen, crowded stratified nuclei, and reduced goblet mucin within desmoplastic stroma, lacking cribriform fusion or complete luminal obliteration."
+              ],
+              "Spatial Reasoning": [
+                "Inferior-central region, forming a solitary irregular gland separated from adjacent glands by fibrotic stroma."
+              ],
+              "Hierarchical Reasoning": [
+                "Largest solitary glandular profile within the inferior-central tumor cluster."
+              ]
+            }
+          }
+        }
+      },
+      "train_81_query_mask_largest": {
+        "gpt": {
+          "diagnosis": "moderately differentiated",
+          "glands": {
+            "train_81_query_mask_largest": {
+              "Histological Reasoning": [
+                "Segment the large irregular tubular carcinoma gland with partially preserved slit-like lumen, depleted goblet mucin, and stratified hyperchromatic nuclei showing loss of basal polarity within desmoplastic stroma."
+              ],
+              "Spatial Reasoning": [
+                "Occupying the inferior-right region as a continuous irregular glandular complex abutting the fibrotic stroma above."
+              ],
+              "Hierarchical Reasoning": [
+                "Largest and most confluent moderately differentiated glandular structure in this field."
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "train_82": {
+    "diagnosis": null,
+    "regions": {
+      "train_82_query_mask_02": {
+        "gpt": {
+          "diagnosis": "moderately differentiated",
+          "glands": {
+            "train_82_query_mask_02": {
+              "Histological Reasoning": [
+                "Segment the irregular, angulated malignant gland with partially preserved slit-like lumen, reduced goblet mucin, and stratified hyperchromatic nuclei showing back-to-back crowding without cribriform luminal obliteration."
+              ],
+              "Spatial Reasoning": [
+                "Superior-central region forming a horizontally oriented glandular strip along the upper tumor border."
+              ],
+              "Hierarchical Reasoning": [
+                "One of the larger, more continuous glands within the moderately crowded carcinomatous cluster."
+              ]
+            }
+          }
+        }
+      },
+      "train_82_query_mask_03": {
+        "gpt": {
+          "diagnosis": "moderately differentiated",
+          "glands": {
+            "train_82_query_mask_03": {
+              "Histological Reasoning": [
+                "Segment the elongated irregular neoplastic gland with narrow slit-like lumen, depleted goblet mucin, and stratified hyperchromatic nuclei showing partial loss of polarity and focal stromal separation."
+              ],
+              "Spatial Reasoning": [
+                "Superior-left region, vertically oriented gland extending from the upper edge toward the mid-field between adjacent crowded glands."
+              ],
+              "Hierarchical Reasoning": [
+                "Most vertically elongated gland within this moderately crowded carcinomatous cluster."
+              ],
+              "Ambiguity Reasoning": [
+                "More elongated and vertically oriented than neighboring angulated glands, with a single continuous slit-like lumen rather than multiple branching spaces."
+              ]
+            }
+          }
+        }
+      },
+      "train_82_query_mask_largest": {
+        "gpt": {
+          "diagnosis": "moderately differentiated",
+          "glands": {
+            "train_82_query_mask_largest": {
+              "Histological Reasoning": [
+                "Segment the large irregular neoplastic gland composed of crowded, stratified columnar cells with reduced goblet mucin and complex angulated lumina, lacking cribriform fusion or complete luminal obliteration."
+              ],
+              "Spatial Reasoning": [
+                "Occupying the central-to-inferior-left portion of the image, extending from mid-mucosa toward the deep stromal interface."
+              ],
+              "Hierarchical Reasoning": [
+                "Largest contiguous moderately differentiated glandular structure within this tumor-rich field."
+              ],
+              "Ambiguity Reasoning": [
+                "More expansive and continuous than adjacent smaller angulated glands while lacking the solid, lumen-poor appearance of poorly differentiated clusters."
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}
