@@ -40,7 +40,19 @@ To run this code run the following command:
 $ bash scripts/instruction_creator.sh
 ```
 
-### Stage 3 — Mask Generation (Gemini)
+### Stage 3 — instruction reorganization for evaluation
+- Consumes GPT-generated instructions
+- Produces **structuresd json files for each image and its corresponding masks**
+- Saves masks using **region IDs followed by a list of each mask and its corresponding prompts** (evaluation-friendly)
+
+To run this code run the following command:
+
+```bash
+$ python utils/json_mapper.py
+```
+
+
+### Stage "Gemini Mask Generation"
 - Consumes GPT-generated instructions
 - Produces **binary (black/white) segmentation masks**
 - Saves masks using **region IDs as filenames** (evaluation-friendly)
@@ -52,7 +64,7 @@ $ bash scripts/Gemini_segmentation.sh
 ```
 
 
-### Stage 4 — Evaluate Generated Masks
+### Stage "Gemini Segmentation Evaluation" — Evaluate Generated Masks
 - Loades the Gemini-generated masks
 - Compares them to the groundtruth masks
 - Creates a csv file for output
