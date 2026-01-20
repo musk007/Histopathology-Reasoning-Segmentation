@@ -146,10 +146,10 @@ for im in tqdm(sorted(os.listdir(imgs_root))):
     # -------------------
     # FILTER OUT VERY SMALL GLANDS
     # -------------------
-    # Calculate size threshold: exclude glands smaller than 30% of median area
+    # Calculate size threshold: exclude glands smaller than 50% of median area
     # This prevents selecting tiny peripheral artifacts
     median_area = float(np.median(areas))
-    min_area_threshold = median_area * 0.3  # Adjust this factor as needed (0.2-0.5 typical)
+    min_area_threshold = median_area * 0.5  # Adjust this factor as needed (0.2-0.5 typical)
     
     # -------------------
     # BUILD CANDIDATE LIST WITH ALL METRICS (excluding too-small glands)
