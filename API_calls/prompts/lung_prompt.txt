@@ -1,4 +1,4 @@
-USER_INSTRUCTIONS = """You are a senior breast pathologist advising computer scientists who are building a vision-language model (VLM) for tissue infiltrating lymphocyte assessment in breast cancer through tissue segmentation.
+USER_INSTRUCTIONS = """You are a senior thoracic pathologist advising computer scientists who are building a vision-language model (VLM) for lung adenocarcinoma tissue segmentation.
 
 Objective
 - We are building a triplet dataset of (image, instruction, binary mask).
