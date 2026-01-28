@@ -111,6 +111,7 @@ Texts were extracted from online resources, TCGA pdf files and already available
  PRAD  | [source 1](https://www.pathologyoutlines.com/topic/prostategrading.html) <br> [source 2](https://www.cancerresearchuk.org/about-cancer/prostate-cancer/stages/grades) <br> [source 3](https://www.pathologyoutlines.com/topic/prostatehistology.html) | BRCA  | [source 1](https://www.pathologyoutlines.com/topic/breastmalignantductalnos.html) <br> [source 2](https://link.springer.com/article/10.1186/bcr287) <br> [source 3](https://www.pathologyoutlines.com/topic/breastmalignantdcis.html) <br> [source 4](https://www.pathologyoutlines.com/topic/breastnormal.html)
  COAD  | [source 1](https://jgo.amegroups.org/article/view/410/html)<br> [source 2](https://www.nature.com/articles/s41598-017-16516-w) <br> [source 3](https://www.pathologyoutlines.com/topic/colontumoradenocarcinoma.html) <br> [source 4](https://www.pathologyoutlines.com/topic/colonhistology.html) |  LUAD  | [source 1](https://www.pathologyoutlines.com/topic/lungtumoradenocarcinoma.html) <br> [source 2](https://www.jto.org/article/S1556-0864(15)31920-1/fulltext#:~:text=REFERENCES-,Abstract:,interventions-targeting-the-tumor-stroma) <br> [source 3](https://www.ncbi.nlm.nih.gov/books/NBK534789/)
  
+ * Tokens were calculated using [OpenAI's online tokenizer](https://platform.openai.com/tokenizer)
 
 
 
