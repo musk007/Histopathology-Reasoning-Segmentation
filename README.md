@@ -76,20 +76,6 @@ $ bash scripts/evaluator.sh
 ```
 ---
 
-## Repository Structure (key files)
-
-├── API_usage_glas_multiple.py # GPT-based instruction generation
-├── run_glas.sh # Bash runner for Stage 1
-├── run_gemini_seg.py # Gemini-based mask generation
-├── run_gemini_seg.sh # Bash runner for Stage 2
-├── prompts/
-│ ├── system_msg.txt
-│ └── user_instructions.txt
-├── dataset_demo/
-│ └── GlaS/
-│ └── masks_metadata.json # Spatial metadata per mask
-└── README.md
-
 
 
 
