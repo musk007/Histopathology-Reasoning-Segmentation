@@ -111,3 +111,14 @@ Dataset | Description | Download | Paper
 | Prostate grading | Gleason grading for prostate tissue microarrays | [download](https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/OCYCMP) | [paper](https://www.nature.com/articles/s41598-018-30535-1)
 | TIGER | Breast cancer tissue infiltration lymphocyte segmentation | [download](https://tiger.grand-challenge.org/Data/) |
 | WSSS4LUAD | Lung tissue semantic segmentation | [download](https://wsss4luad.grand-challenge.org/) | [paper](https://arxiv.org/abs/2204.06455)
+
+
+
+
+### Current baselines used for evaluation
+Model | Modality | Github | Paper | Requires training
+------|-------------|----------|--------|--------
+BiomedParse | Multiple Medical Modalities | [project page](https://microsoft.github.io/BiomedParse/) | [paper](https://www.nature.com/articles/s41592-024-02499-w) | No
+SAM 3 | Natural Images | [project page](https://ai.meta.com/sam3/) | [paper](https://ai.meta.com/research/publications/sam-3-segment-anything-with-concepts/) | No
+MediSee | Histopathology | [github](https://github.com/maianhpuco/DualProtoSeg) | [paper](https://arxiv.org/abs/2504.11008) | No
+DualProtoSeg | Multiple Medical Modalities | [github](https://github.com/Edisonhimself/MediSee) | [paper](https://arxiv.org/pdf/2512.10314) | Yes
