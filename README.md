@@ -65,7 +65,7 @@ To run this code, first update the path to the dataset (contoured version) as we
 $ bash API_calls/script/prompt_generator.sh
 ```
 
-### Stage 3 — instruction reorganization for evaluation
+<!-- ### Stage 3 — instruction reorganization for evaluation
 - Consumes GPT-generated instructions
 - Produces **structuresd json files for each image and its corresponding masks**
 - Saves masks using **region IDs followed by a list of each mask and its corresponding prompts** (evaluation-friendly)
@@ -74,10 +74,10 @@ To run this code run the following command:
 
 ```bash
 $ python utils/json_mapper.py
-```
+``` -->
 
 
-### Stage "Gemini Mask Generation"
+### Visual Grounding Check "Gemini Mask Generation"
 - Consumes GPT-generated instructions
 - Produces **binary (black/white) segmentation masks**
 - Saves masks using **region IDs as filenames** (evaluation-friendly)
@@ -89,7 +89,7 @@ $ bash scripts/Gemini_segmentation.sh
 ```
 
 
-### Stage "Gemini Segmentation Evaluation" — Evaluate Generated Masks
+### Gemini Segmentation Evaluation — Evaluate Generated Masks
 - Loades the Gemini-generated masks
 - Compares them to the groundtruth masks
 - Creates a csv file for output
