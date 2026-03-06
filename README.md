@@ -16,8 +16,8 @@ conda activate histopathology-seg
 ```
 
 #### Note: Please make sure to fill the corresponding fields in the bash files
-### Stage 1 — Cancer-specific terminology extraction (GPT)
-- In this stage we utilize API calls to an MLLM to extract cancer-specific terminology from TCGA reports as well as online resources (URLs). 
+<!-- ### Stage 1 — Cancer-specific terminology extraction (GPT)
+- In this stage we utilize API calls to an MLLM to extract cancer-specific terminology from TCGA reports as well as online resources (URLs).
 - 30 random reports were chosen per cancer type and passed along with the URLs to the LLM.
 - Reports from the following studies were downloaded from TCGA and included in the analysis
     - [PRAD](https://portal.gdc.cancer.gov/projects/TCGA-PRAD)
@@ -26,7 +26,32 @@ conda activate histopathology-seg
     - [LUAD](https://portal.gdc.cancer.gov/projects/TCGA-LUAD)
 
 - To extract the terminologies run the following [jupyrt notebook](terminology_extraction/terminology_extractor.ipynb).
-- The extracted terminologies are available [here](terminology_extraction/extracted_terminlogy).
+- The extracted terminologies are available [here](terminology_extraction/extracted_terminlogy). -->
+
+### Stage 1 — Mask & Info Extraction (CPU)
+- Generates ** independant binary masks ** from existing multi class masks
+- **GlaS:** Uses **size, eccentricity, and dimensions** of the connected components in a mask to create at least 1 (largest) and at most 4 masks(largest, longest, roundest and peripheral with area~ mean glands area).
+- **Prostate:** Uses **connectivity** to seperate each connected component into its own mask.
+- **Breast & Lung:** Uses **label** to seperate each class into its own mask.
+run the following commands:
+```bash
+$ python data_preprocessing/glas_feature_extractor.py # for Glas/colon dataset
+$ python data_preprocessing/breast_preprocessing.py # for breast/TIGER dataset
+$ python data_preprocessing/prostate_preprocessing.py # for prostate dataset
+$ python data_preprocessing/lung_preprocessing.py # for lung/WSSS4LUAD dataset
+```
+- To extract dataset-specific mask information, run the following command:
+```bash
+$ python data_preprocessing/glas_mask_info_extractor.py # for Glas/colon dataset
+$ python data_preprocessing/metaDataClassWise.py # for breast & lung datasets
+```
+- Note that mask-specific information for the prostate dataset are extracted and foldered in a json file in the destination folder for each image.
+- Another option exists to apply the [Set of Marks](https://arxiv.org/abs/2310.11441) method to the masks by overlaying them with numbers
+
+- To create mask-specific contoured images (as described in the paper), please run the following script:
+```bash
+$ python data_preprocessing/Image_contouring.py 
+```
 
 ### Stage 2 — Instruction Generation (GPT)
 - Generates **pathologist-style segmentation instructions**
@@ -34,10 +59,10 @@ conda activate histopathology-seg
 - Outputs structured JSON per image and per region
 - Optionally verifies instructions using **Gemini**
 
-To run this code run the following command:
+To run this code, first update the path to the dataset (contoured version) as well as the API keys for both GPT and Gemini at scripts/prompt_generator.sh. Note that the default models and temperature set in the script are the ones used for the data generation. Next, run the bash file:
 
 ```bash
-$ bash scripts/instruction_creator.sh
+$ bash API_calls/script/prompt_generator.sh
 ```
 
 ### Stage 3 — instruction reorganization for evaluation

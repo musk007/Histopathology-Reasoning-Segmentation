@@ -1403,17 +1403,6 @@
   },
   "ZT111_4_B_2_3": {
     "regions": {
-      "ZT111_4_B_2_3_(247, 2006, 262, 2017)_region2": {
-        "gpt": {
-          "Histological Reasoning": [
-            "Segment the cluster of well-formed, round to oval microacinar glands with open lumina and intervening fibromuscular stroma, lacking gland fusion or solid areas."
-          ],
-          "Spatial Reasoning": [
-            "Select the centrally located glandular cluster within the tissue core, away from the peripheral fibrous rim and large basal gland."
-          ],
-          "diagnosis": "Gleason grade 3 tissue"
-        }
-      },
       "ZT111_4_B_2_3_(264, 336, 3099, 3099)_region1": {
         "gpt": {
           "Histological Reasoning": [
@@ -3726,17 +3715,6 @@
         "gpt": {
           "Histological Reasoning": [
             "Segment the entire benign prostatic acinus and surrounding fibromuscular stroma showing a single large, smooth-contoured lumen with orderly, uniform epithelial lining."
-          ],
-          "diagnosis": "Benign"
-        }
-      },
-      "ZT199_1_A_2_12_(2499, 2527, 2654, 2679)_region1": {
-        "gpt": {
-          "Histological Reasoning": [
-            "Segment the small benign prostatic acinus showing a single layer of uniform cuboidal epithelium with round nuclei and a smooth open lumen, surrounded by delicate fibromuscular stroma."
-          ],
-          "Spatial Reasoning": [
-            "Select the isolated tiny gland located at the extreme inferior-right edge of the tissue section, separated from the larger central glands."
           ],
           "diagnosis": "Benign"
         }
@@ -7616,28 +7594,6 @@
   },
   "ZT76_39_A_1_1": {
     "regions": {
-      "ZT76_39_A_1_1_(1072, 206, 1225, 333)_region4": {
-        "gpt": {
-          "Histological Reasoning": [
-            "Segment the small benign prostatic glands at the superior-left edge, with smooth rounded lumina and orderly nuclei lining intact fibromuscular stroma."
-          ],
-          "Spatial Reasoning": [
-            "Select the compact glandular cluster located at the extreme superior-left margin of the tissue section."
-          ],
-          "diagnosis": "Benign"
-        }
-      },
-      "ZT76_39_A_1_1_(1280, 2903, 1410, 3002)_region3": {
-        "gpt": {
-          "Histological Reasoning": [
-            "Segment the small benign prostatic gland with a single round open lumen and orderly columnar epithelium showing an intact basal cell layer."
-          ],
-          "Spatial Reasoning": [
-            "Select the isolated gland located at the extreme right edge of the tissue, near the mid-vertical level of the section."
-          ],
-          "diagnosis": "Benign"
-        }
-      },
       "ZT76_39_A_1_1_(151, 455, 2639, 2960)_region5": {
         "gpt": {
           "Histological Reasoning": [
@@ -8228,17 +8184,6 @@
           "diagnosis": "Benign"
         }
       },
-      "ZT76_39_A_3_5_(2010, 2791, 2120, 2899)_region2": {
-        "gpt": {
-          "Histological Reasoning": [
-            "Segment the small benign prostatic gland with a single round open lumen and smooth epithelial lining, surrounded by loose fibromuscular stroma without fusion."
-          ],
-          "Spatial Reasoning": [
-            "Select the tiny isolated glandular profile located at the inferior-right peripheral edge of the tissue section."
-          ],
-          "diagnosis": "Benign"
-        }
-      },
       "ZT76_39_A_3_5_(2364, 2377, 2640, 2770)_region1": {
         "gpt": {
           "Histological Reasoning": [
@@ -8571,17 +8516,6 @@
   },
   "ZT76_39_A_5_2": {
     "regions": {
-      "ZT76_39_A_5_2_(1757, 1467, 1861, 1573)_region1": {
-        "gpt": {
-          "Histological Reasoning": [
-            "Segment the small benign prostatic gland cluster with round open lumina and orderly epithelial lining, surrounded by intact fibromuscular stroma."
-          ],
-          "Spatial Reasoning": [
-            "Select the compact central glandular cluster located near the middle of the tissue disc, away from the peripheral larger glands."
-          ],
-          "diagnosis": "Benign"
-        }
-      },
       "ZT76_39_A_5_2_(187, 53, 3099, 2973)_region2": {
         "gpt": {
           "Histological Reasoning": [
@@ -9167,17 +9101,6 @@
           ],
           "Spatial Reasoning": [
             "Select the compact glandular focus located near the superior central edge of the tissue section, adjacent to surrounding pale stroma."
-          ],
-          "diagnosis": "Benign"
-        }
-      },
-      "ZT76_39_A_8_2_(539, 2305, 638, 2403)_region1": {
-        "gpt": {
-          "Histological Reasoning": [
-            "Segment the small benign prostatic gland cluster with smooth round lumina and orderly double-layered epithelium, surrounded by loose fibromuscular stroma."
-          ],
-          "Spatial Reasoning": [
-            "Select the compact glandular focus located near the superior-right outer edge of the tissue section."
           ],
           "diagnosis": "Benign"
         }

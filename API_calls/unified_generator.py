@@ -15,6 +15,151 @@ import time
 from openai import BadRequestError, APIError, RateLimitError, APITimeoutError
 
 
+SYSTEM_MSG = "You are a careful assistant. Only output valid JSON exactly matching the requested schema. Output JSON only—no markdown, no code fences, no extra text."
+
+# Default classes for Gemini text classification (dataset-specific; used when USE_GEMINI=True)
+COLON_CLASSES = [
+    "adenomatous",
+    "healthy",
+    "moderately differentiated",
+    "moderately-to-poorly differentated",
+    "poorly differentiated",
+]
+PROSTATE_CLASSES = [
+    "Benign",
+    "Gleason grade 3 tissue",
+    "Gleason grade 4 tissue",
+    "Gleason grade 5 tissue",
+]
+BREAST_BCSS_CLASSES = [
+    "invasive tumor",
+    "tumor-associated stroma",
+    "in-situ tumor",
+    "Healthy glands",
+    "necrosis not in-situ",
+    "inflamed stroma",
+]
+LUNG_CLASSES = [
+    "tumor epithelium",
+    "tumor stroma",
+    "normal tissue",
+]
+
+# -------------------------
+# Gemini Check Functions
+# -------------------------
+def _extract_json(s: str):
+    if not s:
+        return None
+    s = s.strip()
+    if s.startswith("{") and s.endswith("}"):
+        return json.loads(s)
+    m = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", s, flags=re.DOTALL)
+    if m:
+        return json.loads(m.group(1))
+    m = re.search(r"(\{.*\})", s, flags=re.DOTALL)
+    if m:
+        return json.loads(m.group(1))
+    return None
+
+
+def gemini_classify_text(gemini_client, gemini_model, text, classes):
+    prompt = f"""
+Classify the text into exactly ONE of these classes:
+{classes}
+
+Return JSON ONLY (no markdown, no extra text):
+{{"predicted_class":"...", "confidence":0-1, "rationale":"one short sentence"}}
+
+Text:
+{text}
+""".strip()
+
+    resp = gemini_client.models.generate_content(
+        model=gemini_model,
+        contents=prompt,
+    )
+    raw = (getattr(resp, "text", None) or "").strip()
+    obj = _extract_json(raw)
+    if obj is None:
+        print("[GEMINI WARN] Non-JSON/empty response. Raw:\n", raw[:500])
+        return {"predicted_class": None, "confidence": None, "rationale": "Non-JSON response", "raw": raw}
+    return obj
+
+def flatten_region_text(region_obj: dict) -> str:
+    parts = []
+    for k, v in region_obj.items():
+        if k == "diagnosis":
+            continue
+        if isinstance(v, list):
+            parts.extend([str(x) for x in v])
+        elif isinstance(v, str):
+            parts.append(v)
+    return " ".join(parts).strip()
+
+def gpt_regen_one_region_repair_min(
+    image_id, region_id, expected_class,
+    he_b64, mask_b64,
+    prev_region_obj,
+    gemini_pred,
+    client,
+    MODEL,
+    temp
+):
+    repair_text = f"""
+You previously wrote segmentation instructions for region "{region_id}" in image "{image_id}".
+That region MUST describe class: {expected_class}.
+Gemini predicted: {gemini_pred}
+
+Rewrite to be unambiguously consistent with {expected_class}.
+Keep only informative dimensions:
+- "Histological Reasoning" is REQUIRED (exactly one string in the list).
+- Include "Spatial Reasoning" / "Hierarchical Reasoning" / "Ambiguity Reasoning" ONLY if they add distinct disambiguation value.
+- Omit unused keys entirely (do NOT output empty lists).
+
+Return JSON ONLY with this schema:
+{{
+"{region_id}": {{
+    "diagnosis": "Benign" | "Grade 3" | "Grade 4" | "Grade 5",
+    "Histological Reasoning": ["..."]
+}}
+}}
+
+Previous region output (fix it):
+{json.dumps(prev_region_obj, ensure_ascii=False)}
+""".strip()
+
+    user_content = [
+        {"type": "text", "text": repair_text},
+        {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{he_b64}"}},
+    ]
+
+    # Only add mask if it exists
+    if mask_b64 is not None:
+        user_content.append(
+            {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{mask_b64}"}}
+        )
+
+    r = client.chat.completions.create(
+        model=MODEL,
+        temperature=temp,
+        response_format={"type": "json_object"},
+        messages=[
+            {"role": "system", "content": SYSTEM_MSG},
+            {"role": "user", "content": user_content},
+        ],
+    )
+
+    out = json.loads(r.choices[0].message.content)
+    if str(region_id) in out:
+        return out[str(region_id)]
+    if image_id in out and str(region_id) in out[image_id]:
+        return out[image_id][str(region_id)]
+    raise ValueError(f"Bad regen JSON keys: {list(out.keys())}")
+
+# -------------------------
+# Dataset Loaders
+# -------------------------
 @dataclass
 class RegionData:
     """Container for region-specific data extracted from files."""
@@ -46,7 +191,7 @@ class DatasetLoader:
         """Get list of image files to process."""
         return sorted([
             f for f in os.listdir(self.images_dir)
-            if f.lower().endswith((".jpg", ".jpeg", ".png"))
+            if f.lower().endswith((".jpg", ".jpeg", ".png")) and not f.startswith("._")
         ])
 
 
@@ -193,7 +338,7 @@ class LungLoader(DatasetLoader):
         """Get list of lung image files to process."""
         return sorted([
             f for f in os.listdir(self.images_dir)
-            if f.lower().endswith((".jpg", ".jpeg", ".png"))
+            if f.lower().endswith((".jpg", ".jpeg", ".png")) and not f.startswith("._")
         ])
     
     def parse_filename(self, filename: str) -> Optional[RegionData]:
@@ -243,16 +388,33 @@ class ProstateLoader(DatasetLoader):
         if self._metadata_cache is not None:
             return self._metadata_cache
         
-        # Load all JSON files in metadata directory
+        # Load all JSON files in metadata directory (exclude macOS ._ resource forks)
         json_files = [f for f in os.listdir(self.metadata_path) 
-                      if f.endswith("_num_to_bbox.json")]
+                      if f.endswith("_num_to_bbox.json") and not f.startswith("._")]
         
         metadata = {}
         for jf in json_files:
             base_id = jf.replace("_num_to_bbox.json", "")
             json_path = os.path.join(self.metadata_path, jf)
-            with open(json_path, "r", encoding="utf-8") as f:
-                metadata[base_id] = json.load(f)
+            raw = None
+            for enc in ("utf-8", "latin-1", "cp1252"):
+                try:
+                    with open(json_path, "r", encoding=enc) as f:
+                        raw = f.read()
+                    break
+                except UnicodeDecodeError:
+                    continue
+            if raw is None:
+                print(f"[WARN] Skipping {jf}: could not decode (try utf-8, latin-1, cp1252)")
+                continue
+            if not raw.strip():
+                print(f"[WARN] Skipping {jf}: file is empty")
+                continue
+            try:
+                metadata[base_id] = json.loads(raw)
+            except json.JSONDecodeError as e:
+                print(f"[WARN] Skipping {jf}: invalid JSON - {e}")
+                continue
         
         self._metadata_cache = metadata
         return metadata
@@ -315,10 +477,16 @@ def generate_instructions_unified(
     model: str,
     temp: float,
     client,
+    gemini_client,
+    GMODEL,
     system_msg: str,
+    USE_GEMINI: bool,
     load_rgb: Callable,
     to_b64_png: Callable,
-    additional_metadata_fn: Optional[Callable[[RegionData], Dict]] = None
+    additional_metadata_fn: Optional[Callable[[RegionData], Dict]] = None,
+    MAX_RETRIES: int = 2,
+    classes: Optional[List[str]] = None,
+    save_gemini_preds: bool = False,
 ) -> None:
     """
     Unified instruction generation function for all datasets.
@@ -334,6 +502,7 @@ def generate_instructions_unified(
         load_rgb: Function to load image as RGB
         to_b64_png: Function to convert image to base64 PNG
         additional_metadata_fn: Optional function to add dataset-specific metadata to payload
+         save_gemini_preds: If True and USE_GEMINI is True, include Gemini predictions in output JSON
     """
     all_data = {}
     
@@ -410,6 +579,79 @@ def generate_instructions_unified(
         # Parse response
         data = json.loads(resp.choices[0].message.content)
         payload = data.get(region_data.base_id, data)
+
+        # Colon: GPT may key by region_id instead of base_id; unwrap to get diagnosis+glands
+        if isinstance(payload, dict) and "glands" not in payload and len(payload) == 1:
+            sole_val = next(iter(payload.values()))
+            if isinstance(sole_val, dict) and "glands" in sole_val:
+                payload = sole_val
+
+        # ---------------------------------------------------
+        # 2) Gemini text-check + GPT regen per region (optional)
+        # ---------------------------------------------------
+        gemini_preds = None
+
+        if USE_GEMINI:
+            gemini_preds = {}
+            # Use provided classes or infer from payload: colon (glands) vs prostate/other
+            if classes is not None:
+                gemini_classes = classes
+            elif "glands" in payload and isinstance(payload.get("glands"), dict):
+                gemini_classes = COLON_CLASSES
+            else:
+                gemini_classes = PROSTATE_CLASSES
+
+            # Colon: payload has {"diagnosis": "...", "glands": {id: {...}}}
+            # Others: payload has {region_id: {"diagnosis": "...", ...}}
+            if "glands" in payload and isinstance(payload.get("glands"), dict):
+                expected_class = payload.get("diagnosis")
+                if expected_class is None:
+                    raise ValueError(f"No expected 'diagnosis' in image {region_data.base_id}")
+                regions_to_check = list(payload["glands"].items())
+            else:
+                regions_to_check = [(k, v) for k, v in payload.items() if isinstance(v, dict)]
+
+            for region_id, region_obj in regions_to_check:
+                if "glands" not in payload:
+                    expected_class = region_obj.get("diagnosis")
+                    # Fallback to metadata when GPT omits diagnosis (e.g. prostate)
+                    if expected_class is None and region_data.label_name:
+                        expected_class = region_data.label_name
+                if expected_class is None:
+                    raise ValueError(f"No expected 'diagnosis' for region {region_id} in image {region_data.base_id}")
+
+                cur_obj = region_obj
+
+                for attempt in range(MAX_RETRIES + 1):
+                    region_text = flatten_region_text(cur_obj)
+                    pred = gemini_classify_text(gemini_client, GMODEL, region_text, gemini_classes)
+                    gemini_preds[str(region_id)] = pred
+
+                    if (pred.get("predicted_class") or "").strip() == (expected_class or "").strip():
+                        break
+
+                    if attempt < MAX_RETRIES:
+                        cur_obj = gpt_regen_one_region_repair_min(
+                            image_id=region_data.base_id,
+                            region_id=str(region_id),
+                            expected_class=expected_class,
+                            he_b64=img_b64,
+                            mask_b64=None,
+                            prev_region_obj=cur_obj,
+                            client=client,
+                            MODEL=model,
+                            temp=temp,
+                            gemini_pred=pred.get("predicted_class"),
+                        )
+                        cur_obj["diagnosis"] = expected_class
+
+                if "glands" in payload:
+                    payload["glands"][region_id] = cur_obj
+                else:
+                    payload[region_id] = cur_obj
+
+
+
         if isinstance(payload, dict) and region_data.region_id in payload:
             payload = payload[region_data.region_id]
         
@@ -420,7 +662,10 @@ def generate_instructions_unified(
                 payload.update(additional_metadata_fn(region_data))
         
         # Store results
-        all_data[region_data.base_id]["regions"][region_data.region_id] = {"gpt": payload}
+        region_entry = {"gpt": payload}
+        if save_gemini_preds and gemini_preds is not None and len(gemini_preds) > 0:
+            region_entry["gemini_preds"] = gemini_preds
+        all_data[region_data.base_id]["regions"][region_data.region_id] = region_entry
         
         # Save checkpoint after each successful region
         _save_checkpoint()
@@ -434,8 +679,12 @@ def generate_instructions_unified(
 
 # Convenience functions for backward compatibility
 def generate_instructions_breast_cells(images_dir, out_path, model, temp, client, system_msg, 
-                                 breast_prompt, load_rgb, to_b64_png):
-    """Generate instructions for breast cancer dataset."""
+                                 breast_prompt, load_rgb, to_b64_png,
+                                 gemini_client=None,
+                                 GMODEL=None,
+                                 USE_GEMINI: bool = False,
+                                 save_gemini_preds: bool = False):
+    """Generate instructions for breast cancer (cells) dataset."""
     loader = BreastLoader(images_dir)
     generate_instructions_unified(
         loader=loader,
@@ -444,16 +693,26 @@ def generate_instructions_breast_cells(images_dir, out_path, model, temp, client
         model=model,
         temp=temp,
         client=client,
+        gemini_client=gemini_client,
+        GMODEL=GMODEL,
         system_msg=system_msg,
+        USE_GEMINI=USE_GEMINI,
         load_rgb=load_rgb,
-        to_b64_png=to_b64_png
+        to_b64_png=to_b64_png,
+        classes=BREAST_BCSS_CLASSES,
+        save_gemini_preds=save_gemini_preds,
     )
 
 
 def generate_instructions_colon(csv_path, images_dir, out_path, model, temp, client, 
                                system_msg, colon_prompt, load_rgb, to_b64_png,
+                               gemini_client,
+                               USE_GEMINI,
+                               GMODEL,
                                id_col="name", 
-                               grade_col="grade (Sirinukunwattana et al. 2015)"):
+                               grade_col="grade (Sirinukunwattana et al. 2015)",
+                               save_gemini_preds: bool = False,
+                               ):
     """Generate instructions for colon cancer dataset."""
     loader = ColonLoader(images_dir, csv_path, id_col, grade_col)
     generate_instructions_unified(
@@ -463,14 +722,22 @@ def generate_instructions_colon(csv_path, images_dir, out_path, model, temp, cli
         model=model,
         temp=temp,
         client=client,
+        gemini_client=gemini_client,
         system_msg=system_msg,
+        USE_GEMINI=USE_GEMINI,
+        GMODEL=GMODEL,
         load_rgb=load_rgb,
-        to_b64_png=to_b64_png
+        to_b64_png=to_b64_png,
+        save_gemini_preds=save_gemini_preds,
     )
 
 
 def generate_instructions_lung(images_dir, out_path, model, temp, client, system_msg,
-                               lung_prompt, load_rgb, to_b64_png, masks_dir=None):
+                               lung_prompt, load_rgb, to_b64_png, masks_dir=None,
+                               gemini_client=None,
+                               GMODEL=None,
+                               USE_GEMINI: bool = False,
+                               save_gemini_preds: bool = False):
     """
     Generate instructions for lung cancer dataset.
     
@@ -487,6 +754,10 @@ def generate_instructions_lung(images_dir, out_path, model, temp, client, system
         masks_dir: Optional directory containing mask files (e.g., 00_0.jpg, 01_1.jpg).
                    If provided, processes masks to find corresponding images.
                    If None, assumes image files follow old format (image_00_0.png).
+        gemini_client: Google GenAI client for instruction check (optional)
+        GMODEL: Gemini model name (optional)
+        USE_GEMINI: If True, run Gemini to verify instructions match expected class
+        save_gemini_preds: If True, include Gemini predictions in output JSON
     """
     loader = LungLoader(images_dir, masks_dir=masks_dir)
     generate_instructions_unified(
@@ -496,14 +767,33 @@ def generate_instructions_lung(images_dir, out_path, model, temp, client, system
         model=model,
         temp=temp,
         client=client,
+        gemini_client=gemini_client,
+        GMODEL=GMODEL,
         system_msg=system_msg,
+        USE_GEMINI=USE_GEMINI,
         load_rgb=load_rgb,
-        to_b64_png=to_b64_png
+        to_b64_png=to_b64_png,
+        classes=LUNG_CLASSES,
+        save_gemini_preds=save_gemini_preds,
     )
 
 
-def generate_instructions_prostate(images_dir, json_dir, out_path, model, temp, client,
-                                   system_msg, prostate_prompt, load_rgb, to_b64_png):
+def generate_instructions_prostate(
+    images_dir, 
+    json_dir, 
+    out_path, 
+    model, 
+    temp, 
+    client,
+    gemini_client,
+    GMODEL,
+    system_msg, 
+    USE_GEMINI,
+    prostate_prompt, 
+    load_rgb, 
+    to_b64_png,
+    save_gemini_preds: bool = False,
+):
     """Generate instructions for prostate cancer dataset."""
     loader = ProstateLoader(images_dir, json_dir)
     generate_instructions_unified(
@@ -513,9 +803,13 @@ def generate_instructions_prostate(images_dir, json_dir, out_path, model, temp, 
         model=model,
         temp=temp,
         client=client,
+        gemini_client=gemini_client,
+        GMODEL=GMODEL,
         system_msg=system_msg,
+        USE_GEMINI=USE_GEMINI,
         load_rgb=load_rgb,
-        to_b64_png=to_b64_png
+        to_b64_png=to_b64_png,
+        save_gemini_preds=save_gemini_preds,
     )
 
 
@@ -551,6 +845,11 @@ def generate_instructions_breast_bcss(
     load_rgb,
     to_b64_png,
     classinfo_json_path,   # path to class-info json (the big one with mask_size/classes)
+    gemini_client=None,
+    GMODEL=None,
+    USE_GEMINI: bool = False,
+    MAX_RETRIES: int = 2,
+    save_gemini_preds: bool = False,
 ):
     """
     Generate instructions for breast-bcss split dataset.
@@ -573,6 +872,11 @@ def generate_instructions_breast_bcss(
         load_rgb: Function to load image as RGB
         to_b64_png: Function to convert image to base64 PNG
         classinfo_json_path: Path to JSON file containing class info with mask_size and classes
+        gemini_client: Google GenAI client for instruction check (optional)
+        GMODEL: Gemini model name (optional)
+        USE_GEMINI: If True, run Gemini to verify instructions match expected class
+        MAX_RETRIES: Max regen attempts when Gemini prediction mismatches (default 2)
+        save_gemini_preds: If True, include Gemini predictions in output JSON
     """
     # Label to class name mapping
     LABEL_TO_CLASS = {
@@ -742,9 +1046,38 @@ def generate_instructions_breast_bcss(
         region_payload["region_label"] = class_label
         region_payload["region_class"] = class_name
 
-        all_data[image_id]["regions"][region_id] = {
-            "gpt": region_payload,
-        }
+        gemini_preds = None
+        if USE_GEMINI and gemini_client is not None and GMODEL is not None:
+            gemini_preds = {}
+            expected_class = class_name
+            cur_obj = region_payload.copy()
+            for attempt in range(MAX_RETRIES + 1):
+                region_text = flatten_region_text(cur_obj)
+                pred = gemini_classify_text(gemini_client, GMODEL, region_text, BREAST_BCSS_CLASSES)
+                gemini_preds[str(region_id)] = pred
+                if (pred.get("predicted_class") or "").strip() == (expected_class or "").strip():
+                    break
+                if attempt < MAX_RETRIES:
+                    cur_obj = gpt_regen_one_region_repair_min(
+                        image_id=image_id,
+                        region_id=str(region_id),
+                        expected_class=expected_class,
+                        he_b64=he_b64,
+                        mask_b64=mask_b64,
+                        prev_region_obj=cur_obj,
+                        gemini_pred=pred.get("predicted_class"),
+                        client=client,
+                        MODEL=model,
+                        temp=temp,
+                    )
+                    cur_obj["region_class"] = expected_class
+                    cur_obj["region_label"] = class_label
+            region_payload = cur_obj
+
+        region_entry = {"gpt": region_payload}
+        if save_gemini_preds and gemini_preds is not None and len(gemini_preds) > 0:
+            region_entry["gemini_preds"] = gemini_preds
+        all_data[image_id]["regions"][region_id] = region_entry
         # --- NEW: checkpoint after every successful region ---
         _save_checkpoint()
 
